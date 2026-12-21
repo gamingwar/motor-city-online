@@ -55,11 +55,18 @@ export default {
       const user = await authenticatedUser(request, env);
       if (!user) return reply({ error: "Authentication required" }, 401);
 
-      const response = await supabaseRequest(
-        "rpc/initialize_player",
-        env,
-        { method: "POST", body: "{}" }
-      );
+      // Preserve the verified player JWT so auth.uid() is available inside
+      // the SECURITY DEFINER initialization function. The service-role key is
+      // deliberately not needed for this read/initialize route.
+      const response = await fetch(env.SUPABASE_URL + "/rest/v1/rpc/initialize_player", {
+        method: "POST",
+        headers: {
+          "apikey": env.SUPABASE_ANON_KEY,
+          "Authorization": request.headers.get("Authorization"),
+          "Content-Type": "application/json"
+        },
+        body: "{}"
+      });
       if (!response.ok) {
         return reply({ error: "Could not initialize or load commander state" }, 502);
       }
