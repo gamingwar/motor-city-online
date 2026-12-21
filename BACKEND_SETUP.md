@@ -1,41 +1,21 @@
-# Steel Alert — Backend integration setup
+# Steel Alert — Build 0007 cloud saves
 
-The next milestone moves campaign authority away from each player's browser.
+## Deployment
 
-## Why the local clock is being removed
+1. Apply `supabase/migrations/001_initial_schema.sql` if the initial schema is not already installed.
+2. Apply `supabase/migrations/002_personal_cloud_saves.sql` in the Supabase SQL Editor.
+3. Deploy the Worker in `worker/` to the configured Cloudflare account. It uses the existing Supabase project settings described by the Worker configuration.
+4. Set the three public values in `cloud-config.js` to the Supabase project URL, its publishable/anon key, and the deployed Worker URL. Publish the updated site to GitHub Pages.
+5. Open Cloud saves in the game, create an account or sign in, then choose the campaign to keep. On a new account with a browser campaign, the first connection copies it automatically.
 
-The current prototype calculates offline production from `Date.now()` in the browser. A player can change their device clock or edit local storage. That is not suitable for a competitive persistent world.
+The connection settings can also be entered in the Cloud saves dialog for a single browser while testing. These settings override the published defaults on that browser.
 
-The multiplayer design uses:
-- Supabase Auth for player accounts.
-- Supabase Postgres as the authoritative source of player state and timestamps.
-- Cloudflare Worker as the only game API entry point.
-- PostgreSQL `now()` / server-side timestamps for production and operation timers.
-- Validated commands instead of accepting a complete state blob from the browser.
+## Behavior
 
-A player changing their Windows clock will have no effect on server production. The server computes elapsed time from the last server simulation timestamp, applies production caps and rules, then saves the new state transactionally.
+Personal campaigns sync approximately every 20 seconds while the game is running. The browser continues saving locally when the network is unavailable. If another device has updated the cloud save, syncing stops until the player chooses which copy to keep. The reset control resets the local campaign. It does not erase the cloud copy.
 
-## What is in this repository now
+Snapshots are intended for personal play. They are stored separately from the multiplayer simulation and are not imported into the authoritative world. Offline progress still uses the prototype's local clock. A server-authoritative shared simulation remains future work.
 
-- `supabase/migrations/001_initial_schema.sql`: initial account, player-state, and command-history tables; row-level security; a safe initial-player function.
-- `worker/wrangler.toml`: Cloudflare Worker project configuration.
-- `worker/src/index.js`: first API scaffold with health, authenticated identity, and initial state loading.
-- The live game page is still the Build 0004 local prototype. It is not connected to this API yet. Do not enter real player data into it expecting multiplayer saves.
+## Local checks
 
-## Accounts we need you to create
-
-1. Create a free Supabase account at https://supabase.com/ and create a new project named `steel-alert`. Choose a strong database password and save it privately.
-2. When the project is ready, open **Project Settings → API**. We will need the Project URL and the publishable/anon key for browser authentication. Do not post the service-role/secret key in chat or GitHub.
-3. Create a free Cloudflare account at https://dash.cloudflare.com/ if you do not already have one. We will deploy the Worker from the repository using Wrangler.
-4. The Supabase service-role key must be stored as a Cloudflare Worker secret only. It must never be added to `index.html`, a public config file, or GitHub.
-
-## Next implementation steps
-
-1. Apply the SQL migration in the Supabase SQL Editor.
-2. Configure the Worker secrets and deploy the API.
-3. Add the sign-up/sign-in interface to the game and connect it to Supabase Auth.
-4. Replace browser-owned saves with authenticated API state.
-5. Implement server-validated game commands and database-time production/mission processing.
-6. Add world membership, territory ownership, alliances, trade, and anti-abuse limits.
-
-This is an incremental foundation, not a finished multiplayer launch. The browser must never be trusted to submit its own resource totals, elapsed time, battle result, or captured territory.
+Run `node --test tests/cloud-save.test.mjs` from the repository root. The test uses a simulated database connection and does not deploy or access a live account.
