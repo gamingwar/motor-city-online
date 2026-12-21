@@ -1,8 +1,8 @@
 # Steel Alert: Eastern Front
 
-**Build 0002 — Strategic Command Prototype**
+**Build 0003 — Settlement & Territory Prototype**
 
-A browser-based alternate-history WWII empire-building strategy game inspired by the long-term economic and expedition loops of OGame. Build an industrial base, research technology, train military forces, and dispatch autonomous expeditions to capture strategic regions.
+A browser-based alternate-history WWII strategy game combining persistent-world empire building with Stronghold-inspired settlement development and autonomous military operations.
 
 ## Play
 
@@ -13,19 +13,27 @@ The game is a static website. Open `index.html` locally, or publish the reposito
 3. Select branch **main** and folder **/(root)**, then save.
 4. Wait for GitHub Pages to finish publishing. The site URL will be shown on the Pages screen.
 
-## Build 0002 features
+## Build 0003 features
 
-- Redesigned command interface with five navigation screens.
-- Illustrated infantry, tank, artillery, and fighter unit cards using original inline SVG graphics.
-- Eight strategic regions with resource and logistics bonuses.
-- Upgradable industrial buildings with timed construction.
-- Research projects for armor, logistics, and industrial methods.
-- Unit recruitment and production costs.
-- Timed autonomous expeditions, simulated combat outcomes, territory capture, and returned survivors.
-- Three starting faction doctrines with different initial trade-offs.
-- Browser-local campaign saves using localStorage.
-- Build 0001 archive Easter egg preserved: click the **BUILD 0002** label five times.
+Everything from Build 0002, plus:
+
+- A dedicated settlement-management screen for every friendly territory.
+- Stronghold-inspired local development: farms, sawmills, workshops, supply depots, worker housing, and fortifications.
+- Settlement levels, building plots, expansion projects, and local construction queues.
+- Settlement structures contribute to the shared empire economy.
+- Fortifications increase the defensive difficulty of capturing a developed settlement.
+- Newly captured sectors receive a settlement that can be developed.
+- Existing Build 0002 browser saves are migrated into the new Build 0003 save format.
 
 ## Current limitations
 
-This is a single-player prototype. Saves are stored in the current browser, and production only advances while the page is open. Offline catch-up, cross-device accounts, shared multiplayer worlds, server-authoritative battles, and persistent AI factions require a backend service. Faction balance and combat probabilities remain provisional and need playtesting.
+This remains a single-player browser prototype. Saves are stored in the current browser, and production advances only while the page is open. There is no account system, shared multiplayer world, offline catch-up, server-authoritative combat, alliance diplomacy, or live player trading yet. Settlement production and combat balance are early prototype values and need playtesting.
+
+## Planned next steps
+
+1. Build out settlement visuals and a more detailed territorial map.
+2. Add player accounts and a server-authoritative persistent world.
+3. Add alliances, diplomacy, trade, and coordinated warfare.
+4. Add offline production and persistent operations.
+
+**Backend setup timing:** Do not create Supabase or Cloudflare accounts yet. First we should finish the local gameplay structure and confirm the GitHub Pages prototype works. I will tell you when we reach the backend integration build; at that point we can set up the free-tier accounts together and connect them securely without putting secret keys in the public repository.
