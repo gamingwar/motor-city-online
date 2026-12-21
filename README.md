@@ -38,7 +38,7 @@ Everything from Build 0002, plus:
 
 ## Current limitations
 
-This remains a single-player browser prototype. Saves are stored in the current browser. Offline production is a local timestamp calculation, not a background server process; it is capped at 24 hours and the device clock can be manipulated. Saves do not sync between devices. There is no account system, shared multiplayer world, offline catch-up, server-authoritative combat, alliance diplomacy, or live player trading yet. Settlement production and combat balance are early prototype values and need playtesting.
+This remains a single-player browser prototype. Saves are stored in the current browser. Offline production is a local timestamp calculation, not a background server process; it is capped at 24 hours and the device clock can be manipulated. Saves do not sync between devices. There is no account system, shared multiplayer world, server-authoritative combat, alliance diplomacy, or live player trading yet. Settlement production and combat balance are early prototype values and need playtesting.
 
 ## Planned next steps
 
