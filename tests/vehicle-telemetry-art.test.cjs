@@ -84,7 +84,7 @@ test("SHIFT maintenance supports individual repairs and improved arcade road dre
   assert.ok(durability.includes("data-service-part"));
   assert.ok(durability.includes("RECORDED OWNERSHIP HISTORY"));
   assert.ok(durability.includes("tireSpend"));
-  assert.ok(drive.includes("Painted lane dashes") && drive.includes("lampGlow") && drive.includes("curbMat"));
+  assert.ok(drive.includes("Painted lane dashes") && drive.includes("lampGlow") && drive.includes("curbMat"));\n  assert.ok(drive.includes("TorusGeometry(.31") && drive.includes("skyline","wrx","muscle"));
   assert.ok(modes.includes("Arcade track dressing") && modes.includes("wear.brakes"));
   assert.ok(art.includes("const stripe=id==="));
 });
