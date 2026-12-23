@@ -45,3 +45,11 @@ test("vehicle lifetime tables and RPCs are secured and preserve vehicle identity
   assert.ok(lineage.includes("auction_sale"));
   assert.ok(lineage.includes("set_config('mco.vehicle_transfer_type'"));
 });
+
+test("career ledger tracks additional driver stats and ownership transfer counts", () => {
+  const html = read("index.html");
+  for (const field of ["careerWins", "careerLosses", "careerWinRate", "careerBestEt", "careerEvents", "careerCars", "careerTransfers", "careerUpgrades"]) assert.ok(html.includes(field));
+  assert.ok(html.includes("upgradeSpend"));
+  assert.ok(html.includes("tuningSpend"));
+  assert.ok(html.includes("Ownership transfers"));
+});
