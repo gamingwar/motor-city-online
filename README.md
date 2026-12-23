@@ -10,7 +10,8 @@ A browser-based automotive life and racing game inspired by the social car cultu
 - Classic top-down three-lap circuit racing.
 - Procedural 3D city driving with checkpoints, collisions and a chase camera.
 - Demolition derby against AI opponents with visual damage, impact scoring and survival.
-- Garage, vehicle upgrades, dealership, NPC parts counter, crew creation and local campaign saves.\n- Rare barn-find vehicles hidden at discoverable locations in the 3D city; restore them to full condition.
+- Garage, vehicle upgrades, dealership, NPC parts counter, crew creation and local campaign saves.
+- Rare barn-find vehicles hidden at discoverable locations in the 3D city; restore them to full condition.
 - Responsive dark automotive UI; no external image assets.
 
 ## Online foundation
