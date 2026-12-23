@@ -1,0 +1,47 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const root = path.join(__dirname, "..");
+const read = name => fs.readFileSync(path.join(root, name), "utf8");
+
+test("vehicle artwork provides three interactive views and product illustrations", () => {
+  const art = read("art.js"), html = read("index.html"), cloud = read("cloud.js");
+  for (const view of ["SIDE PROFILE", "FRONT VIEW", "REAR VIEW"]) assert.ok(art.includes(view));
+  assert.ok(art.includes("data-art-prev") && art.includes("data-art-next"));
+  for (const product of ["intake", "exhaust", "ecu", "cam", "tires", "brakes", "suspension", "body", "utility"]) assert.ok(art.includes(product));
+  assert.ok(html.includes('MCOArt.gallery(c,true)'));
+  assert.ok(html.includes('MCOArt.product(p.id,p.category,p.name)'));
+  for (const item of ["onlineDealerShowcase", "onlinePartShowcase", "onlineCarShowcase"]) assert.ok(cloud.includes(item));
+  assert.ok(cloud.includes('MCOArt.business'));
+  assert.ok(html.indexOf('src="art.js"') < html.indexOf('src="cloud.js"'));
+});
+
+test("online vehicle telemetry is connected to server RPCs and visible in the account", () => {
+  const cloud = read("cloud.js");
+  for (const id of ["onlineCarStats", "onlineCarHistory", "serviceOnlineCar", "vehicle_lifetime_stats", "vehicle_ownership_history"]) assert.ok(cloud.includes(id));
+  assert.ok(cloud.includes("rpc/record_vehicle_telemetry"));
+  assert.ok(cloud.includes("rpc/service_player_vehicle"));
+  assert.ok(cloud.includes("mco:vehicle-mileage"));
+  assert.ok(cloud.includes("mco:online-race-result"));
+});
+
+test("vehicle lifetime tables and RPCs are secured and preserve vehicle identity", () => {
+  const sql = read("supabase/migrations/029_vehicle_lifetime_telemetry.sql");
+  const lineage = read("supabase/migrations/030_vehicle_transfer_lineage.sql");
+  for (const table of ["vehicle_lifetime_stats", "vehicle_ownership_history"]) {
+    assert.ok(sql.includes("create table if not exists public." + table));
+    assert.ok(sql.includes("alter table public." + table + " enable row level security"));
+    assert.ok(sql.includes("grant select on public.vehicle_lifetime_stats,public.vehicle_ownership_history to authenticated"));
+  }
+  for (const fn of ["record_vehicle_telemetry", "service_player_vehicle"]) {
+    assert.ok(sql.includes("function public." + fn));
+    assert.ok(sql.includes("function private." + fn));
+    assert.ok(sql.includes("grant execute on function public." + fn));
+  }
+  assert.ok(sql.includes("track_vehicle_ownership"));
+  assert.ok(sql.includes("new.owner_id is distinct from old.owner_id"));
+  assert.ok(lineage.includes("marketplace_sale"));
+  assert.ok(lineage.includes("auction_sale"));
+  assert.ok(lineage.includes("set_config('mco.vehicle_transfer_type'"));
+});
