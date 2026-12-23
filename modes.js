@@ -114,7 +114,7 @@
   }
   function updateDerby(dt){
     if(!derby||derby.done)return;derby.time-=dt;const p=derby.player,forward=keys.has("ArrowUp")||keys.has("KeyW"),reverse=keys.has("ArrowDown")||keys.has("KeyS"),left=keys.has("ArrowLeft")||keys.has("KeyA"),right=keys.has("ArrowRight")||keys.has("KeyD");
-    const speed=Math.hypot(p.vx,p.vy);derby.miles+=speed*dt*.00015;derby.milesPending+=speed*dt*.00015;if(derby.milesPending>=.05){window.dispatchEvent(new CustomEvent("mco:vehicle-mileage",{detail:{miles:derby.milesPending,mode:"derby"}}));derby.milesPending=0;}p.angle+=((right?1:0)-(left?1:0))*dt*(.8+speed*.025);
+    const speed=Math.hypot(p.vx,p.vy);derby.miles+=speed*dt*.00015;derby.milesPending+=speed*dt*.00015;if(derby.milesPending>=.05){window.dispatchEvent(new CustomEvent("mco:vehicle-mileage",{detail:{miles:derby.milesPending,mode:"derby"}}));award("mileage",0,0,{miles:derby.milesPending});derby.milesPending=0;}p.angle+=((right?1:0)-(left?1:0))*dt*(.8+speed*.025);
     if(forward){p.vx+=Math.cos(p.angle)*p.power*dt;p.vy+=Math.sin(p.angle)*p.power*dt}if(reverse){p.vx-=Math.cos(p.angle)*130*dt;p.vy-=Math.sin(p.angle)*130*dt}
     p.vx*=Math.pow(.985,dt*60);p.vy*=Math.pow(.985,dt*60);p.x+=p.vx*dt;p.y+=p.vy*dt;
     if(p.x<78||p.x>882||p.y<78||p.y>442){p.x=clamp(p.x,78,882);p.y=clamp(p.y,78,442);p.vx*=-.55;p.vy*=-.55;p.damage=Math.min(100,p.damage+2)}
