@@ -11,7 +11,8 @@ create table if not exists public.vehicle_catalog (
  id bigint generated always as identity primary key,
  make text not null, model text not null, model_year integer not null check(model_year between 1886 and 2100),
  vehicle_class text not null default 'street', rarity text not null default 'common',
- created_at timestamptz not null default now()
+ created_at timestamptz not null default now(),
+ unique(make,model,model_year)
 );
 create table if not exists public.player_vehicles (
  id uuid primary key default gen_random_uuid(),
