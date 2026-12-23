@@ -86,6 +86,9 @@ test("SHIFT maintenance supports individual repairs and improved arcade road dre
   assert.ok(durability.includes("tireSpend"));
   assert.ok(drive.includes("Painted lane dashes") && drive.includes("lampGlow") && drive.includes("curbMat"));
   assert.ok(drive.includes("TorusGeometry(.31"));
+  assert.ok(drive.includes("Compact arcade-game proportions vary by vehicle family"));
+  assert.ok(drive.includes("chevelle:[1.1,1.12,.98]"));
+  assert.ok(drive.includes("g.userData.arcadeProfile=profile"));
   for (const style of ["skyline","wrx","muscle"]) assert.ok(drive.includes(style));
   assert.ok(modes.includes("Arcade track dressing") && modes.includes("wear.brakes"));
   assert.ok(art.includes("const stripe=id==="));
