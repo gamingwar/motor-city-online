@@ -69,13 +69,13 @@ if(mount){
  function receivePosition(p){if(!p||p.user_id===localUserId||!Number.isFinite(p.x)||!Number.isFinite(p.z))return;const r=getRemote(p.user_id);r.target.set(p.x,0,p.z);r.yaw=Number(p.yaw)||0;r.group.visible=true;r.lastSeen=Date.now()}
  async function connectMultiplayer(){if(connecting||cityChannel)return;const cloud=window.MotorCityCloud,session=cloud?.getSession();if(!session)return;connecting=true;
   try{const mod=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm");const cfg=window.MOTOR_CITY_CONFIG||{};realtimeClient=mod.createClient(cfg.supabaseUrl,cfg.publicKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});await realtimeClient.realtime.setAuth(await cloud.getAccessToken());
-   const cities=await cloud.api("city_instances?status=eq.online&select=id&order=created_at.asc&limit=1");if(!cities.length)throw Error("No active city instance");localUserId=session.user.id;
-   cityChannel=realtimeClient.channel("city:"+cities[0].id+":live",{config:{private:true,presence:{key:localUserId},broadcast:{ack:false,self:false}}});
-   cityChannel.on("presence",{event:"sync"},()=>syncPresence(cityChannel.presenceState()));
-   cityChannel.on("presence",{event:"join"},()=>syncPresence(cityChannel.presenceState()));
-   cityChannel.on("presence",{event:"leave"},()=>syncPresence(cityChannel.presenceState()));
-   cityChannel.on("broadcast",{event:"position"},({payload})=>receivePosition(payload));
-   cityChannel.subscribe(async state=>{if(state==="SUBSCRIBED"){await cityChannel.track({username:session.user.user_metadata?.display_name||"Driver"});status.textContent="Online city connected · other drivers appear in the streets."}else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"){status.textContent="Online city connection unavailable · local driving still works.";const failed=cityChannel;cityChannel=null;realtimeClient?.removeChannel(failed).catch(()=>{})}});
+   const cities=await cloud.api("city_instances?status=eq.online&select=id&order=created_at.asc&limit=1");if(!cities.length)throw Error("No active city instance");if(!document.getElementById("drive3d")?.classList.contains("active")||cloud.getSession()?.user.id!==session.user.id){realtimeClient=null;return}localUserId=session.user.id;
+   const channel=realtimeClient.channel("city:"+cities[0].id+":live",{config:{private:true,presence:{key:localUserId},broadcast:{ack:false,self:false}}});cityChannel=channel;
+   channel.on("presence",{event:"sync"},()=>syncPresence(channel.presenceState()));
+   channel.on("presence",{event:"join"},()=>syncPresence(channel.presenceState()));
+   channel.on("presence",{event:"leave"},()=>syncPresence(channel.presenceState()));
+   channel.on("broadcast",{event:"position"},({payload})=>receivePosition(payload));
+   channel.subscribe(async state=>{if(state==="SUBSCRIBED"&&cityChannel===channel){await channel.track({username:session.user.user_metadata?.display_name||"Driver"});status.textContent="Online city connected · other drivers appear in the streets."}else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"){status.textContent="Online city connection unavailable · local driving still works.";if(cityChannel===channel)cityChannel=null;realtimeClient?.removeChannel(channel).catch(()=>{})}});
   }catch(e){status.textContent="Online city unavailable · "+(e.message||"local driving remains available");if(cityChannel){try{await realtimeClient?.removeChannel(cityChannel)}catch{}}cityChannel=null;realtimeClient=null;localUserId=null}
   finally{connecting=false}
  }
