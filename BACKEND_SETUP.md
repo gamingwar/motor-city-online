@@ -42,4 +42,4 @@ The privileged SECURITY DEFINER transaction functions live in the non-exposed pr
 
 ## Database migrations
 
-Use the ordered SQL files in supabase/migrations/ for a fresh setup. The connected project has the core schema and world/economy foundation provisioned; the gameplay command functions are also registered in Supabase migration history. Latest applied migration: 032_business_service_orders.sql. The online catalog uses real-world model names and period-inspired baseline specifications. Verify RLS and permissions after schema changes.
+Use the ordered SQL files in supabase/migrations/ for a fresh setup. The connected project has the core schema and world/economy foundation provisioned; the gameplay command functions are also registered in Supabase migration history. Latest applied migration: 033_vehicle_stat_leaderboards.sql. The community vehicle leaderboard is a security-invoker view over RLS-protected stats, profiles and catalog data. The online catalog uses real-world model names and period-inspired baseline specifications. Verify RLS and permissions after schema changes.
