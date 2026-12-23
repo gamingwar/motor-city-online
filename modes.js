@@ -8,13 +8,15 @@
   function award(type,cash,rep,extra={}){window.dispatchEvent(new CustomEvent("mco:race-reward",{detail:{type,cash,rep,...extra}}))}
   function vehicle(ctx,x,y,angle,color,damage=0,scale=1){
     ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
-    ctx.shadowColor="#0009";ctx.shadowBlur=9;ctx.shadowOffsetY=4;
+    ctx.shadowColor="#000b";ctx.shadowBlur=12;ctx.shadowOffsetY=5;
+    ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(0,3,28,17,0,0,TAU);ctx.fill();
     ctx.fillStyle="#080b0e";ctx.beginPath();ctx.roundRect(-23,-14,46,28,7);ctx.fill();ctx.shadowBlur=0;
     ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-22,-10);ctx.quadraticCurveTo(-18,-14,-8,-14);ctx.lineTo(11,-13);ctx.quadraticCurveTo(20,-11,22,-5);ctx.lineTo(23,8);ctx.quadraticCurveTo(20,13,12,13);ctx.lineTo(-15,13);ctx.quadraticCurveTo(-23,10,-22,-10);ctx.fill();
-    ctx.strokeStyle="#ffffff77";ctx.lineWidth=1.3;ctx.stroke();
+    ctx.strokeStyle="#ffffffaa";ctx.lineWidth=2;ctx.stroke();
+    ctx.strokeStyle="#ffffff55";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-17,-7);ctx.lineTo(-9,-10);ctx.lineTo(12,-9);ctx.stroke();
     ctx.fillStyle="#0d1920";ctx.beginPath();ctx.moveTo(-9,-10);ctx.lineTo(8,-10);ctx.lineTo(14,-5);ctx.lineTo(14,6);ctx.lineTo(-10,6);ctx.closePath();ctx.fill();
     ctx.fillStyle="#8eb5c3";ctx.globalAlpha=.86;ctx.fillRect(-7,-8,8,12);ctx.fillStyle="#b5d0d5";ctx.fillRect(3,-8,8,12);ctx.globalAlpha=1;
-    ctx.fillStyle="#111";ctx.fillRect(-15,-15,9,4);ctx.fillRect(9,-15,9,4);ctx.fillRect(-15,11,9,4);ctx.fillRect(9,11,9,4);
+    ctx.fillStyle="#080b0d";ctx.fillRect(-17,-16,11,5);ctx.fillRect(7,-16,11,5);ctx.fillRect(-17,11,11,5);ctx.fillRect(7,11,11,5);ctx.strokeStyle="#9eafb3";ctx.lineWidth=1.6;for(const x of [-11,13]){ctx.beginPath();ctx.arc(x,-14,2.5,0,TAU);ctx.arc(x,14,2.5,0,TAU);ctx.stroke()}
     ctx.fillStyle="#fff1c4";ctx.fillRect(19,-8,3,5);ctx.fillRect(19,3,3,5);ctx.fillStyle="#ed574c";ctx.fillRect(-22,-8,3,5);ctx.fillRect(-22,3,3,5);
     ctx.fillStyle="#ffffff88";ctx.fillRect(-2,-12,6,24);
     if(damage>8){ctx.strokeStyle="#2a211c";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-16,-8);ctx.lineTo(-7,-2);ctx.lineTo(4,-7);ctx.stroke()}
@@ -42,7 +44,11 @@
     ctx.strokeStyle="#101619";ctx.lineWidth=124;ctx.beginPath();ctx.ellipse(480,270,310,184,0,0,TAU);ctx.stroke();
     ctx.strokeStyle=p.edge;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(480,270,372,246,0,0,TAU);ctx.stroke();ctx.beginPath();ctx.ellipse(480,270,248,122,0,0,TAU);ctx.stroke();
     ctx.strokeStyle=p.road;ctx.lineWidth=116;ctx.beginPath();ctx.ellipse(480,270,310,184,0,0,TAU);ctx.stroke();
-    ctx.strokeStyle="#ffffff55";ctx.lineWidth=2;ctx.setLineDash([18,18]);ctx.beginPath();ctx.ellipse(480,270,310,184,0,0,TAU);ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle="#0b1115";ctx.lineWidth=126;ctx.beginPath();ctx.ellipse(480,270,310,184,0,0,TAU);ctx.stroke();ctx.strokeStyle="#ffffff55";ctx.lineWidth=2;ctx.setLineDash([18,18]);ctx.beginPath();ctx.ellipse(480,270,310,184,0,0,TAU);ctx.stroke();ctx.setLineDash([]);
+    // Arcade track dressing: painted curbs, shoulder bands, skid arcs and light pools.
+    ctx.strokeStyle=p.accent+"55";ctx.lineWidth=7;ctx.setLineDash([34,24]);ctx.beginPath();ctx.ellipse(480,270,368,242,0,0,TAU);ctx.stroke();ctx.setLineDash([]);
+    for(let i=0;i<48;i++){const a=i*TAU/48,pt=ovalPoint(a,1.34);ctx.save();ctx.translate(pt.x,pt.y);ctx.rotate(pt.angle);ctx.fillStyle=i%2?"#f2eee0":"#df6455";ctx.fillRect(-10,-5,20,10);ctx.restore()}
+    ctx.strokeStyle="#080d11aa";ctx.lineWidth=3;for(let j=0;j<4;j++){ctx.beginPath();ctx.ellipse(480,270,290+j*7,165+j*7,.03*j,.18,.9);ctx.stroke()}
     for(let i=0;i<72;i++){let a=i*TAU/72,pt=ovalPoint(a,1.65);ctx.fillStyle=i%2?"#f4eee1":"#bf5545";ctx.save();ctx.translate(pt.x,pt.y);ctx.rotate(pt.angle);ctx.fillRect(-6,-4,12,8);ctx.restore()}
     ctx.fillStyle=map==="forest"?"#34553b":map==="quarry"?"#6d5b48":"#3b4d48";ctx.beginPath();ctx.ellipse(480,270,205,83,0,0,TAU);ctx.fill();
     ctx.fillStyle="#d6cdb3";ctx.fillRect(475,24,10,122);ctx.fillStyle="#20272a";for(let y=24;y<146;y+=18)ctx.fillRect(475,y,10,9);
