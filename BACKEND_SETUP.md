@@ -15,14 +15,14 @@ The account panel supports email sign-up/sign-in and initializes:
 - Parts inventory and catalog.
 - Racing crews and memberships.
 - Player marketplace listings.
-- Player-owned tuning-shop businesses and employee records.
+- Player-owned tuning-shop businesses, AI employees and player employee invitations.
 - Barn-find discoveries and crew territory foundations.
 
 ## Security model
 
 All public-schema tables have RLS enabled. Owner-specific rows are scoped by auth.uid(). Direct client writes to wallet, inventory, vehicles, builds, marketplace and business records are blocked; controlled RPC functions perform purchases and ownership changes after checking the authenticated player and available funds. RPC execute permissions are revoked from anon and public, and granted only to authenticated.
 
-The RPCs use narrowly scoped SECURITY DEFINER execution because client roles do not have direct write access. Each function checks auth.uid(), uses an empty search path, and validates ownership or transaction values. Review changes in supabase/migrations/003_gameplay_commands.sql.
+The privileged SECURITY DEFINER transaction functions live in the non-exposed private schema. Public API wrappers are SECURITY INVOKER; execute permission is revoked from anon/public and granted to authenticated. The private functions check auth.uid(), use an empty search path, and validate ownership, garage capacity and transaction values. Review migrations 003 through 006.
 
 ## Current limitations
 
