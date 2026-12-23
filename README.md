@@ -12,6 +12,7 @@ A browser-based automotive life and racing game inspired by the social car cultu
 - Engine heat, mechanical wear, repair costs and performance loss.
 - Classic top-down three-lap circuit racing.
 - Procedural 3D city driving and an AI-rival checkpoint sprint, with collisions and a chase camera.
+- Private two-driver online drag rooms with ready checks, synchronized countdowns, live opponent telemetry and saved friendly results (unranked; no cash stakes).
 - Demolition derby against AI opponents with visual damage, impact scoring and survival.
 - Garage, vehicle upgrades, dealership, NPC parts counter, crew creation and local campaign saves.
 - Rare barn-find vehicles hidden at discoverable locations in the 3D city; restore them to full condition.
@@ -21,7 +22,7 @@ A browser-based automotive life and racing game inspired by the social car cultu
 
 The separate Motor City Online Supabase project is connected to the browser account UI. The 3D city now supports authenticated private-channel presence and low-frequency vehicle-position broadcasts for small multiplayer tests. Players can create an account, initialize a persistent online profile, purchase catalog vehicles and parts, form or join crews, purchase active marketplace listings, bid in escrowed vehicle auctions, expand garage capacity, persist five-speed drivetrain, suspension and engine setups, open automotive businesses with hourly income and employee payroll, hire AI staff, invite real players to work in a shop, use a shared crew bank, invest in district influence, and persist rare barn-find discoveries/restorations. Database-side functions validate account ownership and wallet balances. The browser only contains the public publishable key.
 
-**Important current boundary:** the local playable racing campaign still stores its cash, race rewards and tuning locally. Online wallet and inventory transactions are persistent and audited in a wallet ledger, but race rewards are not yet server-validated or synced. Player-to-player live racing, automatic auction settlement, automated payroll scheduling and business job cycles, rotating barn-find spawns and customer service jobs, stock purchasing and full business management loops remain in development.
+**Important current boundary:** the local playable racing campaign still stores its cash, race rewards and tuning locally. Online wallet and inventory transactions are persistent and audited in a wallet ledger, but race rewards are not yet server-validated or synced. Ranked racing and server-authoritative competitive timing are not enabled; online drag-room times are client-reported friendly practice results. Automatic auction settlement, automated payroll scheduling and business job cycles, rotating barn-find spawns and customer service jobs, stock purchasing and full business management loops remain in development.
 
 ## Zero-cost rule
 
@@ -31,7 +32,7 @@ Development and early testing must remain at **$0**. Use local development, GitH
 
 - Static browser app: index.html, cloud.js, game-engine.js, modes.js, drive3d.mjs.
 - Database bootstrap and changes: supabase/migrations/.
-- Tests: node --test tests/*.test.cjs (no package installation required).
+- Tests: node --check cloud.js && node --check drive3d.mjs && node scripts/check-browser-syntax.cjs && node --test tests/*.test.cjs (no package installation required).
 - GitHub Actions runs the automated tests on pushes and pull requests.
 
 Never commit service-role/secret keys, passwords or private credentials.
