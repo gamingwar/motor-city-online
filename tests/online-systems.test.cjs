@@ -29,6 +29,12 @@ test("drag room row policies use the non-recursive membership helper", () => {
   assert.ok(sql.includes("using(private.is_online_drag_member(online_drag_results.room_id))"));
 });
 
+test("leaving an active online drag room cancels it without reopening completed results", () => {
+  const sql = read("supabase/migrations/028_online_drag_completed_room_preservation.sql");
+  assert.ok(sql.includes("when state='racing' then 'cancelled'"));
+  assert.ok(sql.includes("when state in('waiting','ready') then 'waiting' else state"));
+});
+
 test("business stock sales deliver parts and protect stock with RLS", () => {
   const schema = read("supabase/migrations/025_business_stock_market.sql");
   const delivery = read("supabase/migrations/026_business_stock_inventory_delivery.sql");
