@@ -8,7 +8,7 @@ A browser-based automotive life and racing game inspired by the social car cultu
 ## Playable build
 
 - Manual five-speed quarter-mile drag racing with staging, launch control, RPM and shift timing.
-- Five independent gear ratios, final drive, suspension balance and tire-compound tuning.
+- Five independent gear ratios, final drive, suspension balance, tire compound, turbo boost, ignition timing, rev limiter and fuel-map tuning.
 - Engine heat, mechanical wear, repair costs and performance loss.
 - Classic top-down three-lap circuit racing.
 - Procedural 3D city driving and an AI-rival checkpoint sprint, with collisions and a chase camera.
@@ -19,7 +19,7 @@ A browser-based automotive life and racing game inspired by the social car cultu
 
 ## Online foundation
 
-The separate Motor City Online Supabase project is connected to the browser account UI. The 3D city now supports authenticated private-channel presence and low-frequency vehicle-position broadcasts for small multiplayer tests. Players can create an account, initialize a persistent online profile, purchase catalog vehicles and parts, form or join crews, purchase active marketplace listings, bid in escrowed vehicle auctions, expand garage capacity, persist five-speed gear/chassis setups, open automotive businesses with hourly income and employee payroll, hire AI staff, invite real players to work in a shop, use a shared crew bank, invest in district influence, and persist rare barn-find discoveries/restorations. Database-side functions validate account ownership and wallet balances. The browser only contains the public publishable key.
+The separate Motor City Online Supabase project is connected to the browser account UI. The 3D city now supports authenticated private-channel presence and low-frequency vehicle-position broadcasts for small multiplayer tests. Players can create an account, initialize a persistent online profile, purchase catalog vehicles and parts, form or join crews, purchase active marketplace listings, bid in escrowed vehicle auctions, expand garage capacity, persist five-speed drivetrain, suspension and engine setups, open automotive businesses with hourly income and employee payroll, hire AI staff, invite real players to work in a shop, use a shared crew bank, invest in district influence, and persist rare barn-find discoveries/restorations. Database-side functions validate account ownership and wallet balances. The browser only contains the public publishable key.
 
 **Important current boundary:** the local playable racing campaign still stores its cash, race rewards and tuning locally. Online wallet and inventory transactions are persistent and audited in a wallet ledger, but race rewards are not yet server-validated or synced. Player-to-player live racing, automatic auction settlement, automated payroll scheduling and business job cycles, rotating barn-find spawns and customer service jobs, stock purchasing and full business management loops remain in development.
 
