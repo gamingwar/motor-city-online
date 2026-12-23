@@ -55,8 +55,29 @@ if(mount){
  function buildStreetCar(color,accent,styleId="coupe"){
   const g=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color,metalness:.12,roughness:.52}),glass=new THREE.MeshStandardMaterial({color:0x24718a,metalness:.08,roughness:.32}),dark=new THREE.MeshStandardMaterial({color:0x101820,roughness:.88}),trim=new THREE.MeshStandardMaterial({color:accent,metalness:.18,roughness:.48,emissive:accent,emissiveIntensity:.28});
   const add=(geo,mat,pos)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);m.castShadow=true;g.add(m);return m};
-  add(new THREE.BoxGeometry(2.12,.55,4.25),paint,[0,.78,0]);
-  add(new THREE.BoxGeometry(1.72,.62,1.95),glass,[0,1.34,-.12]);
+  // SHIFT arcade body kit: rounded low-poly shell with a tapered greenhouse.
+  const footprint=new THREE.Shape();
+  footprint.moveTo(-.82,-2.12);footprint.quadraticCurveTo(-1.08,-2.12,-1.08,-1.78);
+  footprint.lineTo(-1.02,1.55);footprint.quadraticCurveTo(-.98,2.05,-.62,2.12);
+  footprint.lineTo(.62,2.12);footprint.quadraticCurveTo(.98,2.05,1.02,1.55);
+  footprint.lineTo(1.08,-1.78);footprint.quadraticCurveTo(1.08,-2.12,.82,-2.12);
+  footprint.closePath();
+  const shell=new THREE.Mesh(new THREE.ExtrudeGeometry(footprint,{depth:.5,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.07,bevelThickness:.07,curveSegments:5}),paint);
+  shell.rotation.x=-Math.PI/2;shell.position.y=.52;shell.castShadow=true;shell.receiveShadow=true;g.add(shell);
+  // Faceted cabin with sloped glass surfaces, rather than a solid glass box.
+  const cabinGeo=new THREE.BufferGeometry();
+  cabinGeo.setAttribute("position",new THREE.Float32BufferAttribute([
+   -.87,1.03,1.02,.87,1.03,1.02,.67,1.68,.58,-.67,1.68,.58,
+   -.87,1.03,-1.18,.87,1.03,-1.18,.67,1.68,-.78,-.67,1.68,-.78,
+   -.87,1.03,1.02,-.67,1.68,.58,.67,1.68,.58,.87,1.03,1.02,
+   -.87,1.03,-1.18,.87,1.03,-1.18,.67,1.68,-.78,-.67,1.68,-.78,
+   -.67,1.68,.58,.67,1.68,.58,.67,1.68,-.78,-.67,1.68,-.78
+  ],3));
+  cabinGeo.setIndex([0,1,2,0,2,3,4,6,5,4,7,6,8,9,10,8,10,11,12,13,14,12,14,15,16,17,18,16,18,19]);
+  cabinGeo.computeVertexNormals();
+  const cabin=new THREE.Mesh(cabinGeo,glass);cabin.material.side=THREE.DoubleSide;cabin.castShadow=true;g.add(cabin);
+  add(new THREE.BoxGeometry(1.34,.08,1.22),paint,[0,1.69,-.1]);
+  add(new THREE.BoxGeometry(1.18,.035,.06),trim,[0,1.72,-.1]);
   add(new THREE.BoxGeometry(1.9,.12,1.1),paint,[0,1.1,1.48]);
   add(new THREE.BoxGeometry(1.85,.1,.85),paint,[0,1.08,-1.55]);
   add(new THREE.BoxGeometry(2.28,.1,.22),trim,[0,.56,1.95]);
@@ -77,6 +98,25 @@ if(mount){
   const ring=add(new THREE.TorusGeometry(.31,.035,8,20),trim,[x*1.145,.43,z]);ring.rotation.y=Math.PI/2;
   for(let s=0;s<5;s++){const a=s*Math.PI*2/5,spoke=add(new THREE.BoxGeometry(.035,.3,.07),rimMat,[x*1.15,.43+Math.cos(a)*.13,z+Math.sin(a)*.13]);spoke.rotation.x=a}
  }
+  // Arcade-readable side glazing, mirrors, bumpers and grille slats.
+  const windowMat=new THREE.MeshStandardMaterial({color:0x142c3c,metalness:.18,roughness:.22,transparent:true,opacity:.9,side:THREE.DoubleSide});
+  for(const side of [-1,1]){
+   const sideWindow=new THREE.Mesh(new THREE.BufferGeometry(),windowMat);
+   const v=[side*.89,1.08,.82,side*.68,1.61,.47,side*.68,1.61,-.64,side*.89,1.08,-.98];
+   sideWindow.geometry.setAttribute("position",new THREE.Float32BufferAttribute(v,3));sideWindow.geometry.setIndex([0,1,2,0,2,3]);sideWindow.geometry.computeVertexNormals();g.add(sideWindow);
+   add(new THREE.BoxGeometry(.13,.12,.24),trim,[side*1.03,1.22,.78]);
+   add(new THREE.BoxGeometry(.07,.06,.18),dark,[side*1.08,1.24,.78]);
+   add(new THREE.BoxGeometry(.09,.12,1.65),dark,[side*1.02,.9,-.12]);
+  }
+  const grilleMat=new THREE.MeshStandardMaterial({color:0x090e12,metalness:.22,roughness:.72});
+  add(new THREE.BoxGeometry(.88,.2,.045),grilleMat,[0,.83,2.19]);
+  for(let n=0;n<5;n++)add(new THREE.BoxGeometry(.82,.018,.052),trim,[0,.77+n*.032,2.215]);
+  add(new THREE.BoxGeometry(2.32,.13,.2),trim,[0,.54,2.22]);
+  add(new THREE.BoxGeometry(2.32,.13,.2),trim,[0,.54,-2.2]);
+  for(const x of [-.88,.88]){
+   add(new THREE.BoxGeometry(.28,.08,.06),dark,[x,.67,2.2]);
+   add(new THREE.BoxGeometry(.3,.075,.06),trim,[x,.68,-2.18]);
+  }
   const lampMat=new THREE.MeshStandardMaterial({color:0xfff0c5,emissive:0x9a7135,emissiveIntensity:1.7});
   for(const x of [-.72,.72]){add(new THREE.BoxGeometry(.38,.14,.07),lampMat,[x,.86,2.14]);add(new THREE.BoxGeometry(.3,.12,.06),trim,[x,.78,-2.14])}
   if(styleId==="chevelle"){
