@@ -1,92 +1,137 @@
 (() => {
-  const $=id=>document.getElementById(id);
-  const keys=new Set();
-  let circuit=null,derby=null,last=0;
-  const TAU=Math.PI*2;
-  function award(type,cash,rep){window.dispatchEvent(new CustomEvent("mco:race-reward",{detail:{type,cash,rep}}))}
-  function car(ctx,x,y,angle,color,damage=0){
-    ctx.save();ctx.translate(x,y);ctx.rotate(angle);
-    ctx.fillStyle="#090d10";ctx.fillRect(-17,-13,34,26);
-    ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-19,-10,38,20,5);ctx.fill();
-    ctx.fillStyle="#a8c5ce";ctx.fillRect(-7,-7,14,14);
-    ctx.fillStyle="#f4e3b1";ctx.fillRect(14,-7,3,4);ctx.fillRect(14,3,3,4);
-    if(damage>8){ctx.strokeStyle="#25201b";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-12,-7);ctx.lineTo(-3,-2);ctx.lineTo(8,-6);ctx.stroke()}
-    if(damage>35){ctx.fillStyle="#777";ctx.globalAlpha=.55;ctx.fillRect(-16,-8,8,5);ctx.globalAlpha=1}
+  "use strict";
+  const $=id=>document.getElementById(id),keys=new Set(),TAU=Math.PI*2;
+  let circuit=null,derby=null,last=0,seed=7419;
+  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  const palette={city:{name:"Downtown Rush",grass:"#172a2c",road:"#343a40",edge:"#e3d6b4",accent:"#f0bd58"},forest:{name:"Pine Ridge Run",grass:"#183a2c",road:"#3a403b",edge:"#d0c9a9",accent:"#b9d58c"},quarry:{name:"Redline Quarry",grass:"#514235",road:"#46413b",edge:"#d7a76a",accent:"#e8c17a"}};
+  function award(type,cash,rep,extra={}){window.dispatchEvent(new CustomEvent("mco:race-reward",{detail:{type,cash,rep,...extra}}))}
+  function vehicle(ctx,x,y,angle,color,damage=0,scale=1){
+    ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
+    ctx.shadowColor="#0009";ctx.shadowBlur=9;ctx.shadowOffsetY=4;
+    ctx.fillStyle="#080b0e";ctx.beginPath();ctx.roundRect(-23,-14,46,28,7);ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-22,-10);ctx.quadraticCurveTo(-18,-14,-8,-14);ctx.lineTo(11,-13);ctx.quadraticCurveTo(20,-11,22,-5);ctx.lineTo(23,8);ctx.quadraticCurveTo(20,13,12,13);ctx.lineTo(-15,13);ctx.quadraticCurveTo(-23,10,-22,-10);ctx.fill();
+    ctx.strokeStyle="#ffffff77";ctx.lineWidth=1.3;ctx.stroke();
+    ctx.fillStyle="#0d1920";ctx.beginPath();ctx.moveTo(-9,-10);ctx.lineTo(8,-10);ctx.lineTo(14,-5);ctx.lineTo(14,6);ctx.lineTo(-10,6);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#8eb5c3";ctx.globalAlpha=.86;ctx.fillRect(-7,-8,8,12);ctx.fillStyle="#b5d0d5";ctx.fillRect(3,-8,8,12);ctx.globalAlpha=1;
+    ctx.fillStyle="#111";ctx.fillRect(-15,-15,9,4);ctx.fillRect(9,-15,9,4);ctx.fillRect(-15,11,9,4);ctx.fillRect(9,11,9,4);
+    ctx.fillStyle="#fff1c4";ctx.fillRect(19,-8,3,5);ctx.fillRect(19,3,3,5);ctx.fillStyle="#ed574c";ctx.fillRect(-22,-8,3,5);ctx.fillRect(-22,3,3,5);
+    ctx.fillStyle="#ffffff88";ctx.fillRect(-2,-12,6,24);
+    if(damage>8){ctx.strokeStyle="#2a211c";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-16,-8);ctx.lineTo(-7,-2);ctx.lineTo(4,-7);ctx.stroke()}
+    if(damage>35){ctx.fillStyle="#777";ctx.globalAlpha=.7;ctx.fillRect(-20,-9,10,7);ctx.globalAlpha=1}
     ctx.restore();
   }
-  function ovalPoint(theta,lane=0){const rx=310+lane*32,ry=185+lane*21;return{x:480+Math.cos(theta)*rx,y:270+Math.sin(theta)*ry,angle:Math.atan2(Math.cos(theta)*ry,-Math.sin(theta)*rx)}}
-  function drawCircuit(ctx,w,h){
-    ctx.clearRect(0,0,w,h);ctx.fillStyle="#24352e";ctx.fillRect(0,0,w,h);
-    ctx.fillStyle="#18251f";for(let x=0;x<w;x+=80)for(let y=0;y<h;y+=70)ctx.fillRect(x+((y/70)%2)*30,y,35,18);
-    ctx.strokeStyle="#303a3f";ctx.lineWidth=112;ctx.beginPath();ctx.ellipse(480,270,310,185,0,0,TAU);ctx.stroke();
-    ctx.strokeStyle="#d7d0b6";ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(480,270,366,241,0,0,TAU);ctx.stroke();ctx.beginPath();ctx.ellipse(480,270,254,129,0,0,TAU);ctx.stroke();
-    ctx.strokeStyle="#b6b1a0";ctx.lineWidth=2;ctx.setLineDash([18,18]);ctx.beginPath();ctx.ellipse(480,270,310,185,0,0,TAU);ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle="#37443d";ctx.beginPath();ctx.ellipse(480,270,220,95,0,0,TAU);ctx.fill();
-    ctx.fillStyle="#e8e4d6";ctx.fillRect(476,30,8,112);ctx.fillStyle="#20282c";for(let y=30;y<142;y+=16)ctx.fillRect(476,y,8,8);
+  function ovalPoint(theta,lane=0){const rx=310+lane*31,ry=184+lane*20;return{x:480+Math.cos(theta)*rx,y:270+Math.sin(theta)*ry,angle:Math.atan2(Math.cos(theta)*ry,-Math.sin(theta)*rx)}}
+  function obstacleSet(map){
+    const specs=map==="forest"?["deer","deer","log","rocks","deer","fallen","rocks","deer","log","fallen","deer","rocks"]:map==="city"?["taxi","ped","cone","ambulance","ped","barrier","taxi","ped","cone","ambulance","ped","barrier"]:["barrel","forklift","rocks","ramp","barrel","water","forklift","rocks","ramp","barrel","water","barrier"];
+    return specs.map((type,i)=>({type,theta:.28+i*TAU/specs.length+(rand()-.5)*.18,lane:(rand()-.5)*1.9,phase:rand()*TAU,hit:false,move:(type==="deer"||type==="taxi"||type==="ambulance"||type==="ped")?(rand()>.5?1:-1):0}));
+  }
+  function drawBackground(ctx,map){
+    const p=palette[map];ctx.clearRect(0,0,960,540);ctx.fillStyle=p.grass;ctx.fillRect(0,0,960,540);
+    for(let i=0;i<130;i++){let x=(i*137+31)%960,y=(i*83+19)%540;ctx.fillStyle=map==="forest"?"#8fb17a22":map==="quarry"?"#d7a76a18":"#dce7e51b";ctx.beginPath();ctx.arc(x,y,2+(i%4),0,TAU);ctx.fill()}
+    if(map==="city"){
+      for(let i=0;i<14;i++){let x=(i*79+22)%940,y=i%2?8:470;ctx.fillStyle=["#53636a","#34434a","#6a6258"][i%3];ctx.fillRect(x,y,35,55);ctx.fillStyle="#d7c08a";for(let j=0;j<3;j++)ctx.fillRect(x+6+j*9,y+10,4,8)}
+      ctx.fillStyle="#27343b";ctx.fillRect(20,200,110,130);ctx.fillStyle="#53636a";ctx.fillRect(34,213,82,102);ctx.fillStyle="#25343a";ctx.fillRect(810,205,125,126);
+    }else if(map==="forest"){
+      for(let i=0;i<54;i++){let x=(i*173+43)%960,y=(i*97+27)%540;let q=ovalPoint(Math.atan2((y-270)/185,(x-480)/310));if(Math.abs(Math.hypot((x-480)/310,(y-270)/185)-1)<.5)continue;ctx.fillStyle=i%2?"#315a3b":"#244b35";ctx.beginPath();ctx.arc(x,y,12+i%9,0,TAU);ctx.fill();ctx.fillStyle="#718c56";ctx.beginPath();ctx.arc(x-4,y-5,7,0,TAU);ctx.fill()}
+      ctx.fillStyle="#91a87b";ctx.globalAlpha=.28;ctx.beginPath();ctx.ellipse(480,270,165,83,0,0,TAU);ctx.fill();ctx.globalAlpha=1;
+    }else{
+      for(let i=0;i<25;i++){let x=(i*211+13)%960,y=(i*137+43)%540;ctx.fillStyle=i%2?"#92704c":"#6c5744";ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+28,y-18);ctx.lineTo(x+65,y+4);ctx.lineTo(x+18,y+19);ctx.fill()}
+      ctx.fillStyle="#6b5140";ctx.fillRect(35,35,105,50);ctx.fillStyle="#d9a45f";ctx.fillRect(48,46,78,5);
+    }
+    ctx.strokeStyle="#101619";ctx.lineWidth=124;ctx.beginPath();ctx.ellipse(480,270,310,184,0,0,TAU);ctx.stroke();
+    ctx.strokeStyle=p.edge;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(480,270,372,246,0,0,TAU);ctx.stroke();ctx.beginPath();ctx.ellipse(480,270,248,122,0,0,TAU);ctx.stroke();
+    ctx.strokeStyle=p.road;ctx.lineWidth=116;ctx.beginPath();ctx.ellipse(480,270,310,184,0,0,TAU);ctx.stroke();
+    ctx.strokeStyle="#ffffff55";ctx.lineWidth=2;ctx.setLineDash([18,18]);ctx.beginPath();ctx.ellipse(480,270,310,184,0,0,TAU);ctx.stroke();ctx.setLineDash([]);
+    for(let i=0;i<72;i++){let a=i*TAU/72,pt=ovalPoint(a,1.65);ctx.fillStyle=i%2?"#f4eee1":"#bf5545";ctx.save();ctx.translate(pt.x,pt.y);ctx.rotate(pt.angle);ctx.fillRect(-6,-4,12,8);ctx.restore()}
+    ctx.fillStyle=map==="forest"?"#34553b":map==="quarry"?"#6d5b48":"#3b4d48";ctx.beginPath();ctx.ellipse(480,270,205,83,0,0,TAU);ctx.fill();
+    ctx.fillStyle="#d6cdb3";ctx.fillRect(475,24,10,122);ctx.fillStyle="#20272a";for(let y=24;y<146;y+=18)ctx.fillRect(475,y,10,9);
+    ctx.fillStyle="#fff";ctx.font="bold 17px system-ui";ctx.fillText(p.name.toUpperCase(),22,28);
+  }
+  function drawObstacle(ctx,o,pt,map){
+    ctx.save();ctx.translate(pt.x,pt.y);ctx.rotate(pt.angle);
+    if(o.type==="deer"){ctx.fillStyle="#9c7951";ctx.beginPath();ctx.ellipse(0,0,13,7,0,0,TAU);ctx.fill();ctx.beginPath();ctx.arc(10,-3,5,0,TAU);ctx.fill();ctx.strokeStyle="#d2b28a";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(12,-6);ctx.lineTo(15,-13);ctx.lineTo(19,-15);ctx.moveTo(13,-7);ctx.lineTo(9,-14);ctx.stroke();ctx.strokeStyle="#493a2d";ctx.beginPath();ctx.moveTo(-7,5);ctx.lineTo(-9,12);ctx.moveTo(5,5);ctx.lineTo(7,12);ctx.stroke()}
+    else if(o.type==="taxi"||o.type==="ambulance"){ctx.fillStyle=o.type==="taxi"?"#e4b94d":"#e8e9e3";ctx.fillRect(-16,-9,32,18);ctx.fillStyle="#16252b";ctx.fillRect(-6,-7,13,14);ctx.fillStyle=o.type==="taxi"?"#20272b":"#d94d45";ctx.fillRect(-4,-12,9,4);if(o.type==="ambulance"){ctx.fillStyle="#d94d45";ctx.fillRect(-2,-1,4,9);ctx.fillRect(-5,2,10,3)}}
+    else if(o.type==="ped"){ctx.fillStyle="#e2c39c";ctx.beginPath();ctx.arc(0,-5,4,0,TAU);ctx.fill();ctx.strokeStyle="#e5d7c4";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,-1);ctx.lineTo(0,8);ctx.moveTo(0,2);ctx.lineTo(-6,6);ctx.moveTo(0,2);ctx.lineTo(6,6);ctx.stroke()}
+    else if(o.type==="cone"){ctx.fillStyle="#f27a38";ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(8,9);ctx.lineTo(-8,9);ctx.fill();ctx.fillStyle="#fff";ctx.fillRect(-5,2,10,3)}
+    else if(o.type==="barrier"){ctx.fillStyle="#e7dfc9";ctx.fillRect(-17,-8,34,16);ctx.fillStyle="#c74d42";for(let x=-13;x<15;x+=10){ctx.save();ctx.translate(x,0);ctx.rotate(-.5);ctx.fillRect(-3,-10,5,20);ctx.restore()}}
+    else if(o.type==="log"){ctx.fillStyle="#87613c";ctx.fillRect(-18,-6,36,12);ctx.fillStyle="#c49a68";ctx.beginPath();ctx.arc(-18,0,6,0,TAU);ctx.fill()}
+    else if(o.type==="fallen"){ctx.fillStyle="#5e4733";ctx.fillRect(-22,-5,44,10);ctx.strokeStyle="#a58b66";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,-5);ctx.lineTo(-4,5);ctx.moveTo(9,-5);ctx.lineTo(15,5);ctx.stroke()}
+    else if(o.type==="rocks"){ctx.fillStyle="#817f73";ctx.beginPath();ctx.moveTo(-13,7);ctx.lineTo(-8,-8);ctx.lineTo(4,-12);ctx.lineTo(15,2);ctx.lineTo(8,9);ctx.fill()}
+    else if(o.type==="barrel"){ctx.fillStyle="#bd653c";ctx.fillRect(-8,-11,16,22);ctx.fillStyle="#e3bd77";ctx.fillRect(-8,-5,16,3);ctx.fillRect(-8,5,16,3)}
+    else if(o.type==="forklift"){ctx.fillStyle="#d8a640";ctx.fillRect(-13,-8,25,16);ctx.fillStyle="#18252a";ctx.fillRect(-4,-6,10,12);ctx.fillRect(12,-13,3,26);ctx.fillRect(15,9,13,3)}
+    else if(o.type==="ramp"){ctx.fillStyle="#b98953";ctx.beginPath();ctx.moveTo(-18,9);ctx.lineTo(17,9);ctx.lineTo(12,-9);ctx.closePath();ctx.fill();ctx.strokeStyle="#e8c48a";ctx.stroke()}
+    else if(o.type==="water"){ctx.fillStyle="#5b8a91";ctx.beginPath();ctx.ellipse(0,0,18,9,0,0,TAU);ctx.fill();ctx.strokeStyle="#b6d5d5";ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(10,0);ctx.stroke()}
+    ctx.restore();
+  }
+  function drawCircuit(ctx){
+    const map=circuit?.map||$("trackMap")?.value||"city";drawBackground(ctx,map);
     if(!circuit)return;
-    circuit.bots.forEach((b,i)=>{let p=ovalPoint(b.theta,b.lane);car(ctx,p.x,p.y,p.angle,["#9caeb6","#b45b43","#d0b36b"][i])});
-    const p=ovalPoint(circuit.theta,circuit.lane);car(ctx,p.x,p.y,p.angle,"#e5b85c");
-    ctx.fillStyle="#fff";ctx.font="bold 17px system-ui";ctx.fillText("MOTOR CITY GRAND CIRCUIT",22,28);
-    ctx.font="13px system-ui";ctx.fillText("LAP "+Math.min(circuit.laps+1,3)+" / 3     SPEED "+Math.round(circuit.speed)+" MPH     POSITION "+(circuit.done?(circuit.won?"1ST":"2ND+"):(1+circuit.bots.filter(b=>b.theta>circuit.theta).length))+"/4",22,52);
-    if(circuit.done){ctx.fillStyle="#e5b85c";ctx.font="bold 34px system-ui";ctx.fillText(circuit.won?"RACE WINNER":"RACE FINISHED",330,260);ctx.font="16px system-ui";ctx.fillText("Press Start Circuit to race again",350,290)}
+    circuit.obstacles.forEach(o=>{const a=o.theta+(o.move?Math.sin(circuit.time*1.7+o.phase)*.14:0),lane=o.lane+(o.move?Math.cos(circuit.time*1.2+o.phase)*.4:0);drawObstacle(ctx,o,ovalPoint(a,lane),map)});
+    circuit.bots.forEach((b,i)=>{const p=ovalPoint(b.theta,b.lane);vehicle(ctx,p.x,p.y,p.angle,["#a8bdc6","#b75b43","#d2b56b"][i])});
+    const p=ovalPoint(circuit.theta,circuit.lane);vehicle(ctx,p.x,p.y,p.angle,"#f0bd58",circuit.damage);
+    ctx.fillStyle="#f5f2e8";ctx.font="bold 13px system-ui";ctx.fillText("LAP "+Math.min(circuit.laps+1,3)+" / 3    SPEED "+Math.round(circuit.speed)+" MPH    POSITION "+(1+circuit.bots.filter(b=>b.theta>circuit.theta).length)+"/4    DAMAGE "+Math.round(circuit.damage)+"%",22,51);
+    if(circuit.done){ctx.fillStyle="#f0bd58";ctx.font="bold 34px system-ui";ctx.fillText(circuit.won?"CHECKERED FLAG":"RACE FINISHED",320,258);ctx.font="15px system-ui";ctx.fillText("Obstacles hit: "+circuit.hits+" · "+Math.round(circuit.miles*1000)/1000+" miles logged",345,286)}
   }
   function startCircuit(){
-    circuit={theta:Math.PI/2,lane:0,laps:0,speed:0,done:false,won:false,bots:[{theta:Math.PI/2-.16,lane:-.35,speed:91},{theta:Math.PI/2-.34,lane:.3,speed:96},{theta:Math.PI/2-.5,lane:.65,speed:88}]};
-    $("circuitStatus").textContent="Race started · W/↑ throttle · S/↓ brake · A/D steer across the track.";
+    const map=$("trackMap")?.value||"city";seed=7419+map.length*127;
+    circuit={map,theta:Math.PI/2,lane:0,laps:0,speed:0,done:false,won:false,time:0,damage:0,hits:0,miles:0,obstacles:obstacleSet(map),bots:[{theta:Math.PI/2-.16,lane:-.35,speed:91},{theta:Math.PI/2-.34,lane:.3,speed:96},{theta:Math.PI/2-.5,lane:.65,speed:88}]};
+    $("circuitStatus").textContent=palette[map].name+" · three laps · avoid traffic, wildlife and track hazards.";
   }
   function updateCircuit(dt){
     if(!circuit||circuit.done)return;
-    const accel=keys.has("ArrowUp")||keys.has("KeyW"),brake=keys.has("ArrowDown")||keys.has("KeyS");
-    const left=keys.has("ArrowLeft")||keys.has("KeyA"),right=keys.has("ArrowRight")||keys.has("KeyD");
-    circuit.speed=Math.max(0,Math.min(150,circuit.speed+(accel?35: -4)*dt-(brake?95*dt:0)));
-    circuit.lane=Math.max(-1.65,Math.min(1.65,circuit.lane+((right?1:0)-(left?1:0))*1.65*dt));
-    const grip=Math.abs(circuit.lane)>1.2?.55:1;
-    circuit.theta+=circuit.speed/250*dt*grip;
-    circuit.laps=Math.floor((circuit.theta-Math.PI/2)/TAU);
+    circuit.time+=dt;
+    const accel=keys.has("ArrowUp")||keys.has("KeyW"),brake=keys.has("ArrowDown")||keys.has("KeyS"),left=keys.has("ArrowLeft")||keys.has("KeyA"),right=keys.has("ArrowRight")||keys.has("KeyD");
+    circuit.speed=clamp(circuit.speed+(accel?35:-4)*dt-(brake?95*dt:0),0,150);
+    circuit.lane=clamp(circuit.lane+((right?1:0)-(left?1:0))*1.65*dt,-1.65,1.65);
+    const before=circuit.miles;circuit.theta+=circuit.speed/250*dt; circuit.miles+=circuit.speed*dt/3600;
+    if(circuit.miles>before)award("mileage",0,0,{miles:circuit.miles-before,mode:"circuit"});
+    const grip=Math.abs(circuit.lane)>1.2?.55:1;circuit.speed*=grip===1?1:Math.pow(.995,dt*60);
     circuit.bots.forEach(b=>{b.theta+=b.speed/250*dt});
-    if(circuit.laps>=3){circuit.done=true;circuit.won=circuit.bots.every(b=>circuit.theta>=b.theta);$("circuitStatus").textContent=circuit.won?"First place · $1,200 and 5 reputation earned.":"Finish recorded · $500 and 2 reputation earned.";award("circuit",circuit.won?1200:500,circuit.won?5:2)}
+    for(const o of circuit.obstacles){
+      if(o.hit)continue;
+      const a=o.theta+(o.move?Math.sin(circuit.time*1.7+o.phase)*.14:0),lane=o.lane+(o.move?Math.cos(circuit.time*1.2+o.phase)*.4:0);
+      let delta=Math.abs(Math.atan2(Math.sin(circuit.theta-a),Math.cos(circuit.theta-a)));
+      if(delta<.055&&Math.abs(circuit.lane-lane)<.36){o.hit=true;circuit.hits++;const impact=o.type==="deer"||o.type==="ped"?12:o.type==="taxi"||o.type==="ambulance"||o.type==="forklift"?10:7;circuit.damage=Math.min(100,circuit.damage+impact);circuit.speed=Math.max(18,circuit.speed-(o.type==="cone"?10:30));$("circuitStatus").textContent="Impact: "+o.type.toUpperCase()+" · speed lost · "+circuit.hits+" hazards hit."}
+    }
+    circuit.laps=Math.floor((circuit.theta-Math.PI/2)/TAU);
+    if(circuit.laps>=3){circuit.done=true;circuit.won=circuit.bots.every(b=>circuit.theta>=b.theta);const cash=circuit.won?1200:500,rep=circuit.won?5:2;$("circuitStatus").textContent=(circuit.won?"First place":"Finish recorded")+" · "+cash+" cash · "+rep+" rep · "+circuit.hits+" hazards hit.";award("circuit",cash,rep,{miles:0,damage:circuit.damage,hits:circuit.hits})}
   }
   function derbyCar(ctx,b){
-    ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.angle);ctx.fillStyle="#0a0d0f";ctx.fillRect(-21,-15,42,30);ctx.fillStyle=b.color;ctx.beginPath();ctx.roundRect(-22,-12,44,24,4);ctx.fill();ctx.fillStyle="#8ba9b4";ctx.fillRect(-7,-9,14,18);
-    if(b.damage>10){ctx.strokeStyle="#24201b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-15,-9);ctx.lineTo(-3,0);ctx.lineTo(12,-8);ctx.stroke()}
-    if(b.damage>35){ctx.fillStyle="#6f7473";ctx.globalAlpha=.65;ctx.fillRect(-19,-10,11,7);ctx.globalAlpha=1}
-    ctx.restore();
+    ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.angle);ctx.shadowColor="#0009";ctx.shadowBlur=10;ctx.fillStyle="#080b0e";ctx.beginPath();ctx.roundRect(-24,-16,48,32,6);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=b.color;ctx.beginPath();ctx.roundRect(-22,-12,44,24,5);ctx.fill();ctx.fillStyle="#8eb4c0";ctx.fillRect(-7,-9,15,18);ctx.fillStyle="#101417";ctx.fillRect(-15,-16,10,4);ctx.fillRect(8,-16,10,4);ctx.fillRect(-15,12,10,4);ctx.fillRect(8,12,10,4);if(b.damage>10){ctx.strokeStyle="#25201b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-15,-9);ctx.lineTo(-3,0);ctx.lineTo(12,-8);ctx.stroke()}if(b.damage>35){ctx.fillStyle="#6f7473";ctx.globalAlpha=.65;ctx.fillRect(-19,-10,11,7);ctx.globalAlpha=1}ctx.restore();
   }
   function drawDerby(ctx,w,h){
-    ctx.clearRect(0,0,w,h);ctx.fillStyle="#242c30";ctx.fillRect(0,0,w,h);ctx.fillStyle="#354047";ctx.fillRect(40,40,880,440);
-    ctx.strokeStyle="#c6b98e";ctx.lineWidth=12;ctx.strokeRect(40,40,880,440);ctx.strokeStyle="#52616a";ctx.lineWidth=3;ctx.strokeRect(55,55,850,410);
-    ctx.fillStyle="#8e9997";ctx.font="bold 18px system-ui";ctx.fillText("MOTOR CITY DEMOLITION ARENA",65,30);
-    if(!derby)return;
-    derby.bots.forEach(b=>derbyCar(ctx,b));derbyCar(ctx,derby.player);
-    if(derby.player.damage>45){ctx.fillStyle="#9ba5a2";ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(derby.player.x-22,derby.player.y-15,12+Math.random()*8,0,TAU);ctx.fill();ctx.globalAlpha=1}
+    ctx.clearRect(0,0,w,h);const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#344149");g.addColorStop(1,"#1c272d");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+    for(let i=0;i<90;i++){ctx.fillStyle=i%2?"#ffffff09":"#00000012";ctx.fillRect((i*137)%w,(i*79)%h,24,3)}
+    ctx.fillStyle="#30383b";ctx.fillRect(40,40,880,440);ctx.strokeStyle="#e3b96b";ctx.lineWidth=12;ctx.strokeRect(40,40,880,440);ctx.strokeStyle="#8c9b9e";ctx.lineWidth=3;ctx.strokeRect(55,55,850,410);
+    ctx.fillStyle="#aebbc0";ctx.font="bold 18px system-ui";ctx.fillText("MOTOR CITY DEMOLITION ARENA",65,30);
+    if(!derby)return;derby.bots.forEach(b=>derbyCar(ctx,b));derbyCar(ctx,derby.player);
     ctx.fillStyle="#fff";ctx.font="bold 15px system-ui";ctx.fillText("TIME "+Math.ceil(derby.time)+"s   SCORE "+derby.score+"   DAMAGE "+Math.min(100,Math.round(derby.player.damage))+"%",65,505);
-    if(derby.done){ctx.fillStyle="#e5b85c";ctx.font="bold 34px system-ui";ctx.fillText("DERBY COMPLETE",340,255);ctx.font="16px system-ui";ctx.fillText("Visual damage only · Press Start Derby to play again",280,286)}
+    if(derby.done){ctx.fillStyle="#f0bd58";ctx.font="bold 34px system-ui";ctx.fillText("DERBY COMPLETE",340,255);ctx.font="16px system-ui";ctx.fillText("Visual damage only · Press Start Derby to play again",280,286)}
   }
   function startDerby(){
-    const converted=$("derbyVehicle")?.value==="converted";derby={time:90,score:0,done:false,player:{x:480,y:260,vx:0,vy:0,angle:0,damage:0,color:converted?"#e5b85c":"#72896d",power:converted?235:190},bots:[
-      {x:220,y:160,vx:0,vy:0,angle:1,damage:0,color:"#b45b43"},
-      {x:730,y:160,vx:0,vy:0,angle:2,damage:0,color:"#a8b7bd"},
-      {x:230,y:390,vx:0,vy:0,angle:-1,damage:0,color:"#b69a5e"},
-      {x:740,y:390,vx:0,vy:0,angle:3,damage:0,color:"#688ea1"}]};
+    const converted=$("derbyVehicle")?.value==="converted";derby={time:90,score:0,done:false,player:{x:480,y:260,vx:0,vy:0,angle:0,damage:0,color:converted?"#f0bd58":"#72896d",power:converted?235:190},bots:[{x:220,y:160,vx:0,vy:0,angle:1,damage:0,color:"#b75b43"},{x:730,y:160,vx:0,vy:0,angle:2,damage:0,color:"#a8bdc6"},{x:230,y:390,vx:0,vy:0,angle:-1,damage:0,color:"#b69a5e"},{x:740,y:390,vx:0,vy:0,angle:3,damage:0,color:"#688ea1"}]};
     $("derbyStatus").textContent=(converted?"Converted garage car":"Dedicated derby junker")+" · survive 90 seconds · collide to score.";
   }
   function updateDerby(dt){
-    if(!derby||derby.done)return;derby.time-=dt;
-    const p=derby.player,forward=keys.has("ArrowUp")||keys.has("KeyW"),reverse=keys.has("ArrowDown")||keys.has("KeyS"),left=keys.has("ArrowLeft")||keys.has("KeyA"),right=keys.has("ArrowRight")||keys.has("KeyD");
+    if(!derby||derby.done)return;derby.time-=dt;const p=derby.player,forward=keys.has("ArrowUp")||keys.has("KeyW"),reverse=keys.has("ArrowDown")||keys.has("KeyS"),left=keys.has("ArrowLeft")||keys.has("KeyA"),right=keys.has("ArrowRight")||keys.has("KeyD");
     const speed=Math.hypot(p.vx,p.vy);p.angle+=((right?1:0)-(left?1:0))*dt*(.8+speed*.025);
     if(forward){p.vx+=Math.cos(p.angle)*p.power*dt;p.vy+=Math.sin(p.angle)*p.power*dt}if(reverse){p.vx-=Math.cos(p.angle)*130*dt;p.vy-=Math.sin(p.angle)*130*dt}
     p.vx*=Math.pow(.985,dt*60);p.vy*=Math.pow(.985,dt*60);p.x+=p.vx*dt;p.y+=p.vy*dt;
-    if(p.x<78||p.x>882||p.y<78||p.y>442){p.x=Math.max(78,Math.min(882,p.x));p.y=Math.max(78,Math.min(442,p.y));p.vx*=-.55;p.vy*=-.55;p.damage=Math.min(100,p.damage+2)}
-    derby.bots.forEach(b=>{let dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy)||1;b.angle=Math.atan2(dy,dx);b.vx+=dx/d*48*dt;b.vy+=dy/d*48*dt;b.vx*=.992;b.vy*=.992;b.x+=b.vx*dt;b.y+=b.vy*dt;b.x=Math.max(80,Math.min(880,b.x));b.y=Math.max(80,Math.min(440,b.y));if(d<38){const hit=Math.min(16,Math.hypot(p.vx-b.vx,p.vy-b.vy)*.045+3);p.damage=Math.min(100,p.damage+hit);b.damage=Math.min(100,b.damage+hit*1.5);p.vx+=dx/d*65;p.vy+=dy/d*65;b.vx-=dx/d*55;b.vy-=dy/d*55;derby.score+=Math.round(hit*8);if(b.damage>=100&&!b.wrecked){b.wrecked=true;derby.score+=300}}});
-    derby.time=Math.max(0,derby.time);if(derby.time<=0||p.damage>=100||derby.bots.every(b=>b.damage>=100)){derby.done=true;const won=p.damage<100;const cash=500+derby.score;const rep=won?4:2;$("derbyStatus").textContent="Derby complete · "+cash+" cash · "+rep+" reputation.";award("derby",cash,rep)}
+    if(p.x<78||p.x>882||p.y<78||p.y>442){p.x=clamp(p.x,78,882);p.y=clamp(p.y,78,442);p.vx*=-.55;p.vy*=-.55;p.damage=Math.min(100,p.damage+2)}
+    derby.bots.forEach(b=>{let dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy)||1;b.angle=Math.atan2(dy,dx);b.vx+=dx/d*48*dt;b.vy+=dy/d*48*dt;b.vx*=.992;b.vy*=.992;b.x+=b.vx*dt;b.y+=b.vy*dt;b.x=clamp(b.x,80,880);b.y=clamp(b.y,80,440);if(d<38){const hit=Math.min(16,Math.hypot(p.vx-b.vx,p.vy-b.vy)*.045+3);p.damage=Math.min(100,p.damage+hit);b.damage=Math.min(100,b.damage+hit*1.5);p.vx+=dx/d*65;p.vy+=dy/d*65;b.vx-=dx/d*55;b.vy-=dy/d*55;derby.score+=Math.round(hit*8);if(b.damage>=100&&!b.wrecked){b.wrecked=true;derby.score+=300}}});
+    derby.time=Math.max(0,derby.time);if(derby.time<=0||p.damage>=100||derby.bots.every(b=>b.damage>=100)){derby.done=true;const won=p.damage<100,cash=500+derby.score,rep=won?4:2;$("derbyStatus").textContent="Derby complete · "+cash+" cash · "+rep+" reputation.";award("derby",cash,rep,{damage:p.damage,score:derby.score})}
   }
-  function loop(now){const dt=Math.min(.04,(now-last)/1000||.016);last=now;
-    if($("circuit")?.classList.contains("active")){updateCircuit(dt);const c=$("circuitCanvas");if(c)drawCircuit(c.getContext("2d"),c.width,c.height)}
+  function loop(now){
+    const dt=Math.min(.04,(now-last)/1000||.016);last=now;
+    if($("circuit")?.classList.contains("active")){updateCircuit(dt);const c=$("circuitCanvas");if(c)drawCircuit(c.getContext("2d"))}
     if($("derby")?.classList.contains("active")){updateDerby(dt);const c=$("derbyCanvas");if(c)drawDerby(c.getContext("2d"),c.width,c.height)}
-    requestAnimationFrame(loop)}
-  document.addEventListener("keydown",e=>{if(!["circuit","derby"].some(id=>$ (id)?.classList.contains("active")))return;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();keys.add(e.code)});
+    requestAnimationFrame(loop);
+  }
+  document.addEventListener("keydown",e=>{if(!["circuit","derby"].some(id=>$(id)?.classList.contains("active")))return;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();keys.add(e.code)});
   document.addEventListener("keyup",e=>keys.delete(e.code));
-  $("startCircuit").onclick=startCircuit;$("resetCircuit").onclick=()=>{circuit=null;$("circuitStatus").textContent="Ready · start a three-lap race."};
+  $("startCircuit").onclick=startCircuit;$("resetCircuit").onclick=()=>{circuit=null;$("circuitStatus").textContent="Ready · choose a map and start a three-lap race.";drawCircuit($("circuitCanvas").getContext("2d"))};
+  $("trackMap").onchange=()=>{circuit=null;drawCircuit($("circuitCanvas").getContext("2d"))};
   $("startDerby").onclick=startDerby;$("resetDerby").onclick=()=>{derby=null;$("derbyStatus").textContent="Ready · start a 90-second demolition event."};
   requestAnimationFrame(loop);
 })();
