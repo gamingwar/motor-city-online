@@ -8,7 +8,7 @@ A browser-based automotive life and racing game inspired by the social car cultu
 - Five independent gear ratios, final drive, suspension balance and tire-compound tuning.
 - Engine heat, mechanical wear, repair costs and performance loss.
 - Classic top-down three-lap circuit racing.
-- Procedural 3D city driving with checkpoints, collisions and a chase camera.
+- Procedural 3D city driving and an AI-rival checkpoint sprint, with collisions and a chase camera.
 - Demolition derby against AI opponents with visual damage, impact scoring and survival.
 - Garage, vehicle upgrades, dealership, NPC parts counter, crew creation and local campaign saves.
 - Rare barn-find vehicles hidden at discoverable locations in the 3D city; restore them to full condition.
