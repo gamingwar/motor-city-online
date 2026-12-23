@@ -17,7 +17,7 @@ The account panel supports email sign-up/sign-in and initializes:
 - Player marketplace listings.
 - Player-owned tuning-shop businesses, AI employees and player employee invitations.
 - Append-only wallet transaction history.
-- Barn-find discoveries and crew territory foundations.
+- Barn-find spawns, discoveries and restoration transactions.\n- Crew districts, influence standings, and shared crew bank deposits/withdrawals.
 
 ## Security model
 
@@ -30,7 +30,7 @@ The privileged SECURITY DEFINER transaction functions live in the non-exposed pr
 - The playable drag, circuit and derby modes run locally in the browser.
 - Local race payouts and the local garage save are not yet submitted as trusted server-side race results.
 - The online wallet, vehicles, parts, crews, business and marketplace operations are persistent.
-- Shared city presence, real-time multiplayer racing, authoritative race simulation, auction escrow, business employee management and barn-find discovery gameplay are not yet implemented.
+- Shared city presence, real-time multiplayer racing, authoritative race simulation, auction escrow, employee wage/job loops and full business operations are not yet implemented.
 - No game server or Cloudflare Worker is deployed.
 
 ## Database migrations
