@@ -27,7 +27,7 @@ if(mount){
    const mesh=new THREE.Mesh(boxGeo,buildingMats[Math.abs(gx*3+gz*5+sx+sz)%buildingMats.length]);mesh.scale.set(width,height,depth);mesh.position.set(x,height/2,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);obstacles.push({x,z,rx:width/2+2,rz:depth/2+2});
   }
  }
- function buildStreetCar(color,accent){
+ function buildStreetCar(color,accent,styleId="coupe"){
   const g=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color,metalness:.62,roughness:.27}),glass=new THREE.MeshStandardMaterial({color:0x19313d,metalness:.45,roughness:.16}),dark=new THREE.MeshStandardMaterial({color:0x11171b,roughness:.75}),trim=new THREE.MeshStandardMaterial({color:accent,metalness:.72,roughness:.25,emissive:accent,emissiveIntensity:.16});
   const add=(geo,mat,pos)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);m.castShadow=true;g.add(m);return m};
   add(new THREE.BoxGeometry(2.12,.55,4.25),paint,[0,.78,0]);
@@ -49,12 +49,28 @@ if(mount){
   for(const x of [-1.08,1.08])for(const z of [-1.38,1.38]){const w=add(wheelGeo,wheelMat,[x,.43,z]);w.rotation.z=Math.PI/2;const rim=add(rimGeo,rimMat,[x*1.006,.43,z]);rim.rotation.z=Math.PI/2}
   const lampMat=new THREE.MeshStandardMaterial({color:0xfff0c5,emissive:0x9a7135,emissiveIntensity:1.7});
   for(const x of [-.72,.72]){add(new THREE.BoxGeometry(.38,.14,.07),lampMat,[x,.86,2.14]);add(new THREE.BoxGeometry(.3,.12,.06),trim,[x,.78,-2.14])}
+  if(styleId==="chevelle"){
+   const blackGrille=new THREE.MeshStandardMaterial({color:0x080b0d,metalness:.25,roughness:.55});
+   const chrome=new THREE.MeshStandardMaterial({color:0xd7dfe0,metalness:.95,roughness:.18});
+   const lens=new THREE.MeshStandardMaterial({color:0xf6e9c9,emissive:0x9b7842,emissiveIntensity:1.3});
+   add(new THREE.BoxGeometry(1.28,.2,.075),blackGrille,[0,.82,2.205]);
+   for(const x of [-.73,.73]){
+    const lamp=add(new THREE.CylinderGeometry(.18,.18,.09,24),lens,[x,.88,2.22]);lamp.rotation.x=Math.PI/2;
+    add(new THREE.BoxGeometry(.08,.07,.11),chrome,[x,.66,2.19]);
+    add(new THREE.BoxGeometry(.045,.12,3.05),chrome,[x*1.01,.72,-.02]);
+   }
+   add(new THREE.BoxGeometry(2.38,.13,.14),chrome,[0,.55,2.24]);
+   add(new THREE.BoxGeometry(2.34,.13,.14),chrome,[0,.55,-2.22]);
+   add(new THREE.BoxGeometry(1.25,.12,.52),dark,[0,1.15,1.2]);
+   add(new THREE.BoxGeometry(1.9,.045,.12),trim,[0,.92,-.72]);
+   add(new THREE.BoxGeometry(1.9,.045,.12),trim,[0,.92,.2]);
+  }
   const glow=new THREE.Mesh(new THREE.PlaneGeometry(2.3,4.4),new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.16,side:THREE.DoubleSide}));glow.rotation.x=-Math.PI/2;glow.position.y=.18;g.add(glow);
   g.userData.paintMaterial=paint;g.userData.trimMaterial=trim;return g;
  }
- const initialLocal=window.MCOLocalCar||{},paintPalette={coupe:0x31b6c7,muscle:0xb85b3c,sport:0xd94d46,classic:0xc1a35f,rx7:0x6d91c7,skyline:0x4b79a9,wrx:0x5a84ba,s2000:0xd9d9d2,nsx:0xb64b43},trimPalette={coupe:0x45d9e5,muscle:0xf2c16e,sport:0xf45d58,classic:0xf0d18b,rx7:0x80a9f0,skyline:0x77aee8,wrx:0xe5bd64,s2000:0xe7e8d9,nsx:0xf27b6d};
+ const initialLocal=window.MCOLocalCar||{},paintPalette={coupe:0x31b6c7,muscle:0xb85b3c,sport:0xd94d46,classic:0xc1a35f,rx7:0x6d91c7,skyline:0x4b79a9,wrx:0x5a84ba,s2000:0xd9d9d2,nsx:0xb64b43,chevelle:0x111316},trimPalette={coupe:0x45d9e5,muscle:0xf2c16e,chevelle:0xd6d6d0,sport:0xf45d58,classic:0xf0d18b,rx7:0x80a9f0,skyline:0x77aee8,wrx:0xe5bd64,s2000:0xe7e8d9,nsx:0xf27b6d};
  const initialPaint=paintPalette[initialLocal.id]||0x31b6c7,initialTrim=trimPalette[initialLocal.id]||0x45d9e5;
- const car=buildStreetCar(initialPaint,initialTrim);scene.add(car);
+ const car=buildStreetCar(initialPaint,initialTrim,initialLocal.id||"coupe");scene.add(car);
  window.addEventListener("mco:car-changed",e=>{const id=e.detail?.id;if(!id)return;const paint=paintPalette[id],trim=trimPalette[id];if(paint!==undefined)car.userData.paintMaterial.color.setHex(paint);if(trim!==undefined){car.userData.trimMaterial.color.setHex(trim);car.userData.trimMaterial.emissive.setHex(trim)}});
  const opponentCar=buildStreetCar(0xa84740,0xf2b35c);opponentCar.visible=false;scene.add(opponentCar);
  const markers=[];const markerMat=new THREE.MeshStandardMaterial({color:0xe5b85c,emissive:0x6b4212,emissiveIntensity:.8});
