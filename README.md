@@ -1,5 +1,8 @@
 # Motor City Online
 
+**Play:** https://gamingwar.github.io/motor-city-online/  
+**Repository:** https://github.com/gamingwar/motor-city-online
+
 A browser-based automotive life and racing game inspired by the social car culture of classic online racers.
 
 ## Playable build
