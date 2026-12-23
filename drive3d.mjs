@@ -161,8 +161,8 @@ if(mount){
  }
  const initialLocal=window.MCOLocalCar||{},paintPalette={coupe:0x31b6c7,muscle:0xb85b3c,sport:0xd94d46,classic:0xc1a35f,rx7:0x6d91c7,skyline:0x4b79a9,wrx:0x5a84ba,s2000:0xd9d9d2,nsx:0xb64b43,chevelle:0x111316},trimPalette={coupe:0x45d9e5,muscle:0xf2c16e,chevelle:0xd6d6d0,sport:0xf45d58,classic:0xf0d18b,rx7:0x80a9f0,skyline:0x77aee8,wrx:0xe5bd64,s2000:0xe7e8d9,nsx:0xf27b6d};
  const initialPaint=paintPalette[initialLocal.id]||0x31b6c7,initialTrim=trimPalette[initialLocal.id]||0x45d9e5;
- const car=buildStreetCar(initialPaint,initialTrim,initialLocal.id||"coupe");scene.add(car);
- window.addEventListener("mco:car-changed",e=>{const id=e.detail?.id;if(!id)return;const paint=paintPalette[id],trim=trimPalette[id];if(paint!==undefined)car.userData.paintMaterial.color.setHex(paint);if(trim!==undefined){car.userData.trimMaterial.color.setHex(trim);car.userData.trimMaterial.emissive.setHex(trim)}});
+ let activeCarId=initialLocal.id||"coupe",car=buildStreetCar(initialPaint,initialTrim,activeCarId);scene.add(car);
+ window.addEventListener("mco:car-changed",e=>{const id=e.detail?.id;if(!id||id===activeCarId||paintPalette[id]===undefined)return;const old=car;car=buildStreetCar(paintPalette[id],trimPalette[id],id);car.position.copy(old.position);car.rotation.copy(old.rotation);car.visible=old.visible;scene.remove(old);scene.add(car);activeCarId=id;const geometries=new Set(),materials=new Set();old.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of [].concat(o.material))materials.add(m)});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose())});
  const opponentCar=buildStreetCar(0xa84740,0xf2b35c);opponentCar.visible=false;scene.add(opponentCar);
  const markers=[];const markerMat=new THREE.MeshStandardMaterial({color:0xe5b85c,emissive:0x6b4212,emissiveIntensity:.8});
  const markerPositions=[[0,160],[160,160],[160,-160],[-160,-160],[-160,160]];
