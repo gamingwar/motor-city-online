@@ -84,7 +84,7 @@
     const accel=keys.has("ArrowUp")||keys.has("KeyW"),brake=keys.has("ArrowDown")||keys.has("KeyS"),left=keys.has("ArrowLeft")||keys.has("KeyA"),right=keys.has("ArrowRight")||keys.has("KeyD");
     circuit.speed=clamp(circuit.speed+(accel?35:-4)*dt-(brake?95*dt:0),0,150);
     circuit.lane=clamp(circuit.lane+((right?1:0)-(left?1:0))*1.65*dt,-1.65,1.65);
-    circuit.theta+=circuit.speed/250*dt; circuit.miles+=circuit.speed*dt/3600;circuit.milesPending+=circuit.speed*dt/3600;if(circuit.milesPending>=.01){award("mileage",0,0,{miles:circuit.milesPending});circuit.milesPending=0;}
+    circuit.theta+=circuit.speed/250*dt; circuit.miles+=circuit.speed*dt/3600;circuit.milesPending+=circuit.speed*dt/3600;if(circuit.milesPending>=.01){window.dispatchEvent(new CustomEvent("mco:vehicle-mileage",{detail:{miles:circuit.milesPending,mode:"circuit"}}));award("mileage",0,0,{miles:circuit.milesPending});circuit.milesPending=0;}
     const grip=Math.abs(circuit.lane)>1.2?.55:1;circuit.speed*=grip===1?1:Math.pow(.995,dt*60);
     circuit.bots.forEach(b=>{b.theta+=b.speed/250*dt});
     for(const o of circuit.obstacles){
@@ -94,7 +94,7 @@
       if(delta<.055&&Math.abs(circuit.lane-lane)<.36){o.hit=true;circuit.hits++;const impact=o.type==="deer"||o.type==="ped"?12:o.type==="taxi"||o.type==="ambulance"||o.type==="forklift"?10:7;circuit.damage=Math.min(100,circuit.damage+impact);circuit.speed=Math.max(18,circuit.speed-(o.type==="cone"?10:30));$("circuitStatus").textContent="Impact: "+o.type.toUpperCase()+" · speed lost · "+circuit.hits+" hazards hit."}
     }
     circuit.laps=Math.floor((circuit.theta-Math.PI/2)/TAU);
-    if(circuit.laps>=3){circuit.done=true;circuit.won=circuit.bots.every(b=>circuit.theta>=b.theta);const cash=circuit.won?1200:500,rep=circuit.won?5:2;$("circuitStatus").textContent=(circuit.won?"First place":"Finish recorded")+" · "+cash+" cash · "+rep+" rep · "+circuit.hits+" hazards hit.";award("circuit",cash,rep,{miles:circuit.milesPending,damage:circuit.damage,hits:circuit.hits,won:circuit.won,elapsed_seconds:circuit.time,opponent_label:"Downtown / forest / quarry field"})}
+    if(circuit.laps>=3){circuit.done=true;circuit.won=circuit.bots.every(b=>circuit.theta>=b.theta);window.dispatchEvent(new CustomEvent("mco:vehicle-mileage",{detail:{miles:circuit.milesPending,mode:"circuit"}}));const cash=circuit.won?1200:500,rep=circuit.won?5:2;$("circuitStatus").textContent=(circuit.won?"First place":"Finish recorded")+" · "+cash+" cash · "+rep+" rep · "+circuit.hits+" hazards hit.";award("circuit",cash,rep,{miles:circuit.milesPending,damage:circuit.damage,hits:circuit.hits,won:circuit.won,elapsed_seconds:circuit.time,opponent_label:"Downtown / forest / quarry field"})}
   }
   function derbyCar(ctx,b){
     ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.angle);ctx.shadowColor="#0009";ctx.shadowBlur=10;ctx.fillStyle="#080b0e";ctx.beginPath();ctx.roundRect(-24,-16,48,32,6);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=b.color;ctx.beginPath();ctx.roundRect(-22,-12,44,24,5);ctx.fill();ctx.fillStyle="#8eb4c0";ctx.fillRect(-7,-9,15,18);ctx.fillStyle="#101417";ctx.fillRect(-15,-16,10,4);ctx.fillRect(8,-16,10,4);ctx.fillRect(-15,12,10,4);ctx.fillRect(8,12,10,4);if(b.damage>10){ctx.strokeStyle="#25201b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-15,-9);ctx.lineTo(-3,0);ctx.lineTo(12,-8);ctx.stroke()}if(b.damage>35){ctx.fillStyle="#6f7473";ctx.globalAlpha=.65;ctx.fillRect(-19,-10,11,7);ctx.globalAlpha=1}ctx.restore();
@@ -109,17 +109,17 @@
     if(derby.done){ctx.fillStyle="#f0bd58";ctx.font="bold 34px system-ui";ctx.fillText("DERBY COMPLETE",340,255);ctx.font="16px system-ui";ctx.fillText("Visual damage only · Press Start Derby to play again",280,286)}
   }
   function startDerby(){
-    const converted=$("derbyVehicle")?.value==="converted";derby={time:90,score:0,done:false,player:{x:480,y:260,vx:0,vy:0,angle:0,damage:0,color:converted?"#f0bd58":"#72896d",power:converted?235:190},bots:[{x:220,y:160,vx:0,vy:0,angle:1,damage:0,color:"#b75b43"},{x:730,y:160,vx:0,vy:0,angle:2,damage:0,color:"#a8bdc6"},{x:230,y:390,vx:0,vy:0,angle:-1,damage:0,color:"#b69a5e"},{x:740,y:390,vx:0,vy:0,angle:3,damage:0,color:"#688ea1"}]};
+    const converted=$("derbyVehicle")?.value==="converted";derby={time:90,score:0,done:false,miles:0,milesPending:0,player:{x:480,y:260,vx:0,vy:0,angle:0,damage:0,color:converted?"#f0bd58":"#72896d",power:converted?235:190},bots:[{x:220,y:160,vx:0,vy:0,angle:1,damage:0,color:"#b75b43"},{x:730,y:160,vx:0,vy:0,angle:2,damage:0,color:"#a8bdc6"},{x:230,y:390,vx:0,vy:0,angle:-1,damage:0,color:"#b69a5e"},{x:740,y:390,vx:0,vy:0,angle:3,damage:0,color:"#688ea1"}]};
     $("derbyStatus").textContent=(converted?"Converted garage car":"Dedicated derby junker")+" · survive 90 seconds · collide to score.";
   }
   function updateDerby(dt){
     if(!derby||derby.done)return;derby.time-=dt;const p=derby.player,forward=keys.has("ArrowUp")||keys.has("KeyW"),reverse=keys.has("ArrowDown")||keys.has("KeyS"),left=keys.has("ArrowLeft")||keys.has("KeyA"),right=keys.has("ArrowRight")||keys.has("KeyD");
-    const speed=Math.hypot(p.vx,p.vy);p.angle+=((right?1:0)-(left?1:0))*dt*(.8+speed*.025);
+    const speed=Math.hypot(p.vx,p.vy);derby.miles+=speed*dt*.00015;derby.milesPending+=speed*dt*.00015;if(derby.milesPending>=.05){window.dispatchEvent(new CustomEvent("mco:vehicle-mileage",{detail:{miles:derby.milesPending,mode:"derby"}}));derby.milesPending=0;}p.angle+=((right?1:0)-(left?1:0))*dt*(.8+speed*.025);
     if(forward){p.vx+=Math.cos(p.angle)*p.power*dt;p.vy+=Math.sin(p.angle)*p.power*dt}if(reverse){p.vx-=Math.cos(p.angle)*130*dt;p.vy-=Math.sin(p.angle)*130*dt}
     p.vx*=Math.pow(.985,dt*60);p.vy*=Math.pow(.985,dt*60);p.x+=p.vx*dt;p.y+=p.vy*dt;
     if(p.x<78||p.x>882||p.y<78||p.y>442){p.x=clamp(p.x,78,882);p.y=clamp(p.y,78,442);p.vx*=-.55;p.vy*=-.55;p.damage=Math.min(100,p.damage+2)}
     derby.bots.forEach(b=>{let dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy)||1;b.angle=Math.atan2(dy,dx);b.vx+=dx/d*48*dt;b.vy+=dy/d*48*dt;b.vx*=.992;b.vy*=.992;b.x+=b.vx*dt;b.y+=b.vy*dt;b.x=clamp(b.x,80,880);b.y=clamp(b.y,80,440);if(d<38){const hit=Math.min(16,Math.hypot(p.vx-b.vx,p.vy-b.vy)*.045+3);p.damage=Math.min(100,p.damage+hit);b.damage=Math.min(100,b.damage+hit*1.5);p.vx+=dx/d*65;p.vy+=dy/d*65;b.vx-=dx/d*55;b.vy-=dy/d*55;derby.score+=Math.round(hit*8);if(b.damage>=100&&!b.wrecked){b.wrecked=true;derby.score+=300}}});
-    derby.time=Math.max(0,derby.time);if(derby.time<=0||p.damage>=100||derby.bots.every(b=>b.damage>=100)){derby.done=true;const won=p.damage<100,cash=500+derby.score,rep=won?4:2;$("derbyStatus").textContent="Derby complete · "+cash+" cash · "+rep+" reputation.";award("derby",cash,rep,{damage:p.damage,score:derby.score,won,elapsed_seconds:90-derby.time,opponent_label:"AI demolition field"})}
+    derby.time=Math.max(0,derby.time);if(derby.time<=0||p.damage>=100||derby.bots.every(b=>b.damage>=100)){derby.done=true;window.dispatchEvent(new CustomEvent("mco:vehicle-mileage",{detail:{miles:derby.milesPending,mode:"derby"}}));const won=p.damage<100,cash=500+derby.score,rep=won?4:2;$("derbyStatus").textContent="Derby complete · "+cash+" cash · "+rep+" reputation.";award("derby",cash,rep,{damage:p.damage,score:derby.score,won,miles:derby.milesPending,elapsed_seconds:90-derby.time,opponent_label:"AI demolition field"})}
   }
   function loop(now){
     const dt=Math.min(.04,(now-last)/1000||.016);last=now;
