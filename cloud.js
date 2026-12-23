@@ -15,7 +15,7 @@ async function auth(path,body){const r=await fetch(base+"/auth/v1/"+path,{method
 async function token(){if(!session)throw Error("Sign in first.");if(session.expires_at<Date.now()/1000+45){const d=await auth("token?grant_type=refresh_token",{refresh_token:session.refresh_token});setSession({access_token:d.access_token,refresh_token:d.refresh_token,expires_at:d.expires_at||Math.floor(Date.now()/1000)+(d.expires_in||3600),user:d.user||session.user})}return session.access_token}
 async function api(path,method="GET",body){const access=await token(),r=await fetch(base+"/rest/v1/"+path,{method,headers:{apikey:key,Authorization:"Bearer "+access,"Content-Type":"application/json"},...(body!==undefined?{body:JSON.stringify(body)}:{})}),raw=await r.text();let d;try{d=raw?JSON.parse(raw):null}catch{d=raw}if(!r.ok)throw Error(d?.message||d?.details||d?.hint||"Online request failed ("+r.status+")");return d}
 async function load(){await api("rpc/initialize_motor_city_player","POST",{});const uid=session.user.id;
-const [p,w,v,g,cm,catalog,parts,listings,crews]=await Promise.all([
+const [p,w,v,g,cm,catalog,parts,listings,crews,inventory,businesses,employees,outgoing,incoming,transactions,spawns,discoveries,districts,territories,crewBanks,crewBankHistory]=await Promise.all([
 api("profiles?id=eq."+uid+"&select=username,display_name"),api("player_wallets?player_id=eq."+uid+"&select=cash,reputation"),
 api("player_vehicles?owner_id=eq."+uid+"&select=id,nickname,condition_percent,catalog_vehicle:vehicle_catalog(model,model_year,horsepower)"),
 api("garages?owner_id=eq."+uid+"&select=capacity"),api("crew_members?user_id=eq."+uid+"&select=crew_id,role,crew:crews(name,tag)"),
