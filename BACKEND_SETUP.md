@@ -15,7 +15,7 @@ The account panel supports email sign-up/sign-in and initializes:
 - Parts inventory and catalog.
 - Racing crews and memberships.
 - Player marketplace listings.
-- Player-owned tuning shops, dealerships, parts stores and restoration shops; AI and player staff; hourly business income and payroll.
+- Player-owned tuning shops, dealerships, parts stores and restoration shops; level upgrades that scale hourly income; AI and player staff; hourly business income and payroll.
 - Append-only wallet transaction history, daily driver rewards, escrowed vehicle auctions and garage capacity expansion.
 - Barn-find spawns, discoveries and restoration transactions.
 - Crew districts, influence standings, shared crew bank deposits/withdrawals, and scheduled crew events.
