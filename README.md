@@ -22,6 +22,13 @@ A browser-based automotive life and racing game inspired by the social car cultu
 - Rare barn-find vehicles hidden at discoverable locations in the 3D city; restore them to full condition.
 - Refined neon-lit automotive interface, custom lightweight vector artwork for vehicles and parts, and three flip-through views per car (side, front and rear), with a distinct long-hood black Chevelle SS profile and custom 3D grille, round headlights, chrome bumpers and SS trim. Purchasable parts, vehicles, businesses, barn finds, auctions and player listings have item artwork. No external image downloads are required for the showroom art.
 
+## Garage condition and tire shop
+
+- The glovebox opens a Carfax-style local vehicle history report with component condition, recorded mileage and service entries. It is generated from the player's own SHIFT save; it is not an external vehicle-history lookup.
+- Engine, transmission, brakes, suspension, cooling, battery, body and tire tread wear with mileage and impacts. Worn engine, transmission, suspension and tire condition reduce drag performance.
+- The Tire Shop offers nine tire families: all-season, touring, summer performance, ultra-high-performance, track semi-slick, drag radial, drag slick, rally/gravel and drift. Each has its own grip and estimated tread life.
+- Full component service restores wear and creates a glovebox service entry.
+
 ## Online foundation
 
 The separate SHIFT Supabase project is connected to the browser account UI. The 3D city now supports authenticated private-channel presence and low-frequency vehicle-position broadcasts for small multiplayer tests. Players can create an account, initialize a persistent online profile, purchase catalog vehicles and parts, form or join crews, purchase active marketplace listings, bid in escrowed vehicle auctions, expand garage capacity, persist five-speed drivetrain, suspension and engine setups, open tuning shops, dealerships, parts stores and restoration shops, upgrade business levels for greater hourly income, buy wholesale parts stock, sell parts to other players, collect revenue and process employee payroll, hire AI staff, invite real players to work in a shop, use a shared crew bank, invest in district influence, and persist rare barn-find discoveries/restorations. Database-side functions validate account ownership and wallet balances. The browser only contains the public publishable key. Persistent vehicle telemetry and ownership history are stored in Supabase with RLS; full mechanical service is wallet-backed, and player-owned shops can accept escrowed repair, restoration, detailing and inspection jobs. Service escrow is refunded if the vehicle transfers before a shop accepts the job.
@@ -34,7 +41,7 @@ Development and early testing must remain at **$0**. Use local development, GitH
 
 ## Development
 
-- Static browser app: index.html, theme.css, art.js, cloud.js, game-engine.js, modes.js, drive3d.mjs.
+- Static browser app: index.html, theme.css, art.js, cloud.js, game-engine.js, modes.js, drive3d.mjs, durability.js.
 - Database bootstrap and changes: supabase/migrations/.
 - Tests: node --check cloud.js && node --check art.js && node --check modes.js && node --check game-engine.js && node --check drive3d.mjs && node scripts/check-browser-syntax.cjs && node --test tests/*.test.cjs (no package installation required).
 - GitHub Actions runs the automated tests on pushes and pull requests.
