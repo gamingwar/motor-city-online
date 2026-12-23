@@ -28,11 +28,12 @@ The privileged SECURITY DEFINER transaction functions live in the non-exposed pr
 
 ## Current limitations
 
-- The playable drag, circuit and derby modes run locally in the browser.
+- The playable drag, circuit and derby modes run locally in the browser. Circuit environments include downtown traffic, forest wildlife and quarry/industrial obstacles.
+- Per-vehicle odometer, repair spending, race records, best ET, hazard hits and ownership lineage are saved in the local browser campaign. A vehicle-history transfer API records sales and pink-slip losses; the actual wagering/transfer gameplay is not yet integrated.
 - Local race payouts and the local garage save are not yet submitted as trusted server-side race results.
 - The online wallet, vehicles, parts, crews, business, marketplace, auctions, barn finds and crew resources are persistent.
 - The 3D city uses authenticated private Realtime channels for presence and 1 Hz position broadcasts. Physics are still client-side, so this is not cheat-proof authoritative racing. The game always requests private channels; the project-level public-channel setting was not changed.
-- Live head-to-head race sessions, automatic auction settlement, employee wage/job loops and full business service operations remain in development.
+- Online head-to-head drag rooms exist as friendly, unranked practice; their times are client-reported. Automatic auction settlement, employee wage/job loops and full business service operations remain in development.
 - No game server or Cloudflare Worker is deployed.
 
 ## Database migrations
