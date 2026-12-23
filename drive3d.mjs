@@ -37,6 +37,30 @@ if(mount){
  const markers=[];const markerMat=new THREE.MeshStandardMaterial({color:0xe5b85c,emissive:0x6b4212,emissiveIntensity:.8});
  const markerPositions=[[-80,0],[80,-80],[160,80],[0,160],[-160,80],[-80,-160]];
  for(const [x,z] of markerPositions){const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.35,8,24),markerMat);ring.position.set(x,3,z);scene.add(ring);markers.push({x,z,mesh:ring,hit:false})}
+ const barnMarkers=[];let barnLoading=false,barnReady=false;
+ async function loadBarnSpawns(){
+  const cloud=window.MotorCityCloud,session=cloud?.getSession();if(!session||barnLoading)return;
+  barnLoading=true;
+  try{
+   const uid=session.user.id;
+   const [spawns,found]=await Promise.all([
+    cloud.api("barn_find_spawns?active=eq.true&select=id,vehicle_id,district,rarity,x,z,vehicle:vehicle_catalog(model)"),
+    cloud.api("barn_find_discoveries?player_id=eq."+uid+"&select=vehicle_id")
+   ]);
+   const owned=new Set(found.map(v=>Number(v.vehicle_id)));
+   barnMarkers.forEach(m=>scene.remove(m.mesh));barnMarkers.length=0;
+   spawns.filter(s=>!owned.has(Number(s.vehicle_id))).forEach(s=>{
+    const color=s.rarity==="legendary"?0xb78aff:s.rarity==="epic"?0x65c8d5:0xe5b85c;
+    const mat=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.5});
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.42,10,28),mat);ring.position.set(Number(s.x),3,Number(s.z));scene.add(ring);
+    barnMarkers.push({id:s.id,model:s.vehicle?.model||"abandoned vehicle",district:s.district,mesh:ring,pending:false});
+   });
+   barnReady=true;
+  }catch(e){status.textContent="Sign in to locate and claim persistent barn finds."}
+  finally{barnLoading=false}
+ }
+ document.addEventListener("mco:online-ready",loadBarnSpawns);
+
  let x=0,z=12,yaw=0,speed=0,checkpoint=0,score=0,finished=false,last=0;
  function resize(){const w=Math.max(320,mount.clientWidth),h=Math.max(280,mount.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
  new ResizeObserver(resize).observe(mount);resize();
@@ -46,6 +70,7 @@ if(mount){
  document.addEventListener("keyup",e=>keys.delete(e.code));
  function frame(now){requestAnimationFrame(frame);const dt=Math.min(.04,(now-last)/1000||.016);last=now;
   if(document.getElementById("drive3d")?.classList.contains("active")){
+   if(!barnReady&&window.MotorCityCloud?.getSession())loadBarnSpawns();
    const forward=keys.has("KeyW")||keys.has("ArrowUp"),reverse=keys.has("KeyS")||keys.has("ArrowDown"),left=keys.has("KeyA")||keys.has("ArrowLeft"),right=keys.has("KeyD")||keys.has("ArrowRight");
    speed=Math.max(-18,Math.min(82,speed+(forward?31:reverse?-48:-7)*dt));yaw+=((right?1:0)-(left?1:0))*dt*(.25+Math.abs(speed)*.018)*Math.sign(speed||1);
    const nx=x+Math.sin(yaw)*speed*dt,nz=z+Math.cos(yaw)*speed*dt;
@@ -55,7 +80,7 @@ if(mount){
    car.position.set(x,0,z);car.rotation.y=yaw;
    for(const m of markers){m.mesh.rotation.y+=dt*.9;if(!m.hit&&Math.hypot(x-m.x,z-m.z)<8){m.hit=true;m.mesh.visible=false;checkpoint++;score+=100;if(checkpoint===markers.length&&!finished){finished=true;status.textContent="City route complete · $1,000 and 4 reputation earned.";window.dispatchEvent(new CustomEvent("mco:race-reward",{detail:{type:"city",cash:1000,rep:4}}))}else status.textContent="Checkpoint "+checkpoint+" / "+markers.length+" · keep cruising."}}
    const behind=new THREE.Vector3(Math.sin(yaw)*-10,6,Math.cos(yaw)*-10);const desired=new THREE.Vector3(x,0,z).add(behind);camera.position.lerp(desired,.09);camera.lookAt(x,1,z);
-   speedLabel.textContent=Math.round(Math.abs(speed))+" MPH";
+   for(const b of barnMarkers){b.mesh.rotation.y+=dt*1.1;if(!b.pending&&Math.hypot(x-b.mesh.position.x,z-b.mesh.position.z)<9){const cloud=window.MotorCityCloud;if(!cloud?.getSession()){status.textContent="Barn find spotted in "+b.district+" — sign in to claim it."}else{b.pending=true;status.textContent="Found "+b.model+" in "+b.district+" · claiming vehicle...";cloud.api("rpc/discover_barn_find","POST",{p_spawn_id:b.id}).then(()=>{b.mesh.visible=false;status.textContent=b.model+" discovered! It is now in your online garage.";window.dispatchEvent(new CustomEvent("mco:online-refresh"))}).catch(e=>{b.pending=false;status.textContent=e.message||"Barn find claim failed."})}}}speedLabel.textContent=Math.round(Math.abs(speed))+" MPH";
    renderer.render(scene,camera);
   }
  }
