@@ -30,3 +30,14 @@ test('online UI exposes private invites, explicit acceptance and instant buyback
  assert.match(cloud,/confirm\("Stake "/);assert.match(cloud,/rpc\/sell_shift_inventory_part/);
  assert.match(html,/data-online-section-link="pink"/);
 });
+test('lifetime online record separates verified contracts and pink slips from practice',()=>{
+ const stats=fs.readFileSync('supabase/migrations/041_shift_driver_record.sql','utf8');
+ assert.match(stats,/security invoker/);
+ assert.match(stats,/where player_id=uid and status='finished'/);
+ assert.match(stats,/uid in\(challenger_id,opponent_id\) and status='settled'/);
+ assert.match(stats,/not in\('server_contract','server_pink_duel'\)/);
+ assert.match(stats,/wallet_transactions where player_id=uid/);
+ assert.match(stats,/revoke all on function public.shift_driver_record\(\) from public,anon/);
+ assert.match(cloud,/rpc\/shift_driver_record/);
+ assert.match(html,/data-online-section-link="record"/);
+});
