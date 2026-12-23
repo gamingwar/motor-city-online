@@ -1,11 +1,17 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const {roads,groups,route}=require('../city-model.js');
-test('all city destinations sit at street intersections and every route is axis aligned',()=>{
+const {islands,groups,route,distance}=require('../city-model.js');
+test('all destinations are connected by actual island road paths',()=>{
+ assert.equal(islands.length,3);
  for(const from of groups)for(const to of groups){
-  assert(roads.x.includes(from.x)&&roads.y.includes(from.y));
-  const path=route(from,to);assert.deepEqual(path[0],{x:from.x,y:from.y});assert.deepEqual(path.at(-1),{x:to.x,y:to.y});
-  for(let i=1;i<path.length;i++){assert(path[i].x===path[i-1].x||path[i].y===path[i-1].y);assert(roads.x.includes(path[i].x)&&roads.y.includes(path[i].y));}
+  const island=islands.find(i=>i.id===from.island);assert.deepEqual(island.nodes[from.id],[from.x,from.y]);
+  const journey=route(from,to);if(from===to){assert.deepEqual(journey,[]);continue}
+  assert.equal(journey[0].island,from.island);assert.equal(journey.at(-1).island,to.island);
+  assert.deepEqual(journey[0].points[0],{x:from.x,y:from.y});assert.deepEqual(journey.at(-1).points.at(-1),{x:to.x,y:to.y});
+  for(const leg of journey){assert(distance(leg.points)>0);const valid=new Set(islands.find(i=>i.id===leg.island).paths.flatMap(p=>p.points.map(q=>q.x+','+q.y)));assert(leg.points.every(p=>valid.has(p.x+','+p.y)))}
  }
+});
+test('travel crosses the harbor, bay, and speedway in both directions',()=>{
+ const [a,b]=[groups[0],groups[2]];assert.deepEqual(route(a,b).map(l=>l.island),['harbor','bay','speedway']);assert.deepEqual(route(b,a).map(l=>l.island),['speedway','bay','harbor']);
 });
 test('shops and racing consolidate their existing modes, with five city destinations',()=>{
  assert.deepEqual(groups.map(g=>g.id),['garage','shops','racing','city','online']);
