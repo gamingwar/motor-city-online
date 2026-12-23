@@ -17,7 +17,7 @@ A browser-based automotive life and racing game inspired by the social car cultu
 
 The separate Motor City Online Supabase project is connected to the browser account UI. Players can create an account, initialize a persistent online profile, purchase catalog vehicles and parts, form or join crews, purchase active marketplace listings, persist five-speed gear/chassis setups, open tuning-shop businesses, hire AI staff, and invite real players to work in a shop. Database-side functions validate account ownership and wallet balances. The browser only contains the public publishable key.
 
-**Important current boundary:** the local playable racing campaign still stores its cash, race rewards and tuning locally. Online wallet and inventory transactions are persistent, but race rewards are not yet server-validated or synced. Public shared city instances, real-time player presence, player-to-player live racing, auction/escrow polish, employee wage cycles and job systems, barn-find exploration and full business operations remain in development.
+**Important current boundary:** the local playable racing campaign still stores its cash, race rewards and tuning locally. Online wallet and inventory transactions are persistent and audited in a wallet ledger, but race rewards are not yet server-validated or synced. Public shared city instances, real-time player presence, player-to-player live racing, auction/escrow polish, employee wage cycles and job systems, barn-find exploration and full business operations remain in development.
 
 ## Zero-cost rule
 
@@ -25,7 +25,7 @@ Development and early testing must remain at **$0**. Use local development, GitH
 
 ## Development
 
-- Static browser app: index.html, cloud.js, game-engine.js, modes.js.
+- Static browser app: index.html, cloud.js, game-engine.js, modes.js, drive3d.mjs.
 - Database bootstrap and changes: supabase/migrations/.
 - Tests: node --test tests/*.test.cjs (no package installation required).
 - GitHub Actions runs the automated tests on pushes and pull requests.
