@@ -88,7 +88,7 @@ if(mount){
  function resize(){const w=Math.max(320,mount.clientWidth),h=Math.max(280,mount.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
  new ResizeObserver(resize).observe(mount);resize();
  function reset(){x=0;z=12;yaw=0;speed=0;checkpoint=0;score=0;finished=false;markers.forEach(m=>{m.hit=false;m.mesh.visible=true});status.textContent="Cruise the grid and drive through the glowing checkpoints."}
- document.getElementById("drive3dReset").addEventListener("click",reset);
+ document.getElementById("drive3dReset").addEventListener("click",reset);reset();
  document.addEventListener("keydown",e=>{if(!document.getElementById("drive3d")?.classList.contains("active"))return;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();keys.add(e.code)});
  document.addEventListener("keyup",e=>keys.delete(e.code));
  function frame(now){requestAnimationFrame(frame);const dt=Math.min(.04,(now-last)/1000||.016);last=now;const active=document.getElementById("drive3d")?.classList.contains("active");
