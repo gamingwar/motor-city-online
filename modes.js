@@ -63,18 +63,18 @@
     if(derby.done){ctx.fillStyle="#e5b85c";ctx.font="bold 34px system-ui";ctx.fillText("DERBY COMPLETE",340,255);ctx.font="16px system-ui";ctx.fillText("Visual damage only · Press Start Derby to play again",280,286)}
   }
   function startDerby(){
-    derby={time:90,score:0,done:false,player:{x:480,y:260,vx:0,vy:0,angle:0,damage:0,color:"#e5b85c"},bots:[
+    const converted=$("derbyVehicle")?.value==="converted";derby={time:90,score:0,done:false,player:{x:480,y:260,vx:0,vy:0,angle:0,damage:0,color:converted?"#e5b85c":"#72896d",power:converted?235:190},bots:[
       {x:220,y:160,vx:0,vy:0,angle:1,damage:0,color:"#b45b43"},
       {x:730,y:160,vx:0,vy:0,angle:2,damage:0,color:"#a8b7bd"},
       {x:230,y:390,vx:0,vy:0,angle:-1,damage:0,color:"#b69a5e"},
       {x:740,y:390,vx:0,vy:0,angle:3,damage:0,color:"#688ea1"}]};
-    $("derbyStatus").textContent="Survive 90 seconds · WASD or arrows to drive · collide to score.";
+    $("derbyStatus").textContent=(converted?"Converted garage car":"Dedicated derby junker")+" · survive 90 seconds · collide to score.";
   }
   function updateDerby(dt){
     if(!derby||derby.done)return;derby.time-=dt;
     const p=derby.player,forward=keys.has("ArrowUp")||keys.has("KeyW"),reverse=keys.has("ArrowDown")||keys.has("KeyS"),left=keys.has("ArrowLeft")||keys.has("KeyA"),right=keys.has("ArrowRight")||keys.has("KeyD");
     const speed=Math.hypot(p.vx,p.vy);p.angle+=((right?1:0)-(left?1:0))*dt*(.8+speed*.025);
-    if(forward){p.vx+=Math.cos(p.angle)*210*dt;p.vy+=Math.sin(p.angle)*210*dt}if(reverse){p.vx-=Math.cos(p.angle)*130*dt;p.vy-=Math.sin(p.angle)*130*dt}
+    if(forward){p.vx+=Math.cos(p.angle)*p.power*dt;p.vy+=Math.sin(p.angle)*p.power*dt}if(reverse){p.vx-=Math.cos(p.angle)*130*dt;p.vy-=Math.sin(p.angle)*130*dt}
     p.vx*=Math.pow(.985,dt*60);p.vy*=Math.pow(.985,dt*60);p.x+=p.vx*dt;p.y+=p.vy*dt;
     if(p.x<78||p.x>882||p.y<78||p.y>442){p.x=Math.max(78,Math.min(882,p.x));p.y=Math.max(78,Math.min(442,p.y));p.vx*=-.55;p.vy*=-.55;p.damage=Math.min(100,p.damage+2)}
     derby.bots.forEach(b=>{let dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy)||1;b.angle=Math.atan2(dy,dx);b.vx+=dx/d*48*dt;b.vy+=dy/d*48*dt;b.vx*=.992;b.vy*=.992;b.x+=b.vx*dt;b.y+=b.vy*dt;b.x=Math.max(80,Math.min(880,b.x));b.y=Math.max(80,Math.min(440,b.y));if(d<38){const hit=Math.min(16,Math.hypot(p.vx-b.vx,p.vy-b.vy)*.045+3);p.damage=Math.min(100,p.damage+hit);b.damage=Math.min(100,b.damage+hit*1.5);p.vx+=dx/d*65;p.vy+=dy/d*65;b.vx-=dx/d*55;b.vy-=dy/d*55;derby.score+=Math.round(hit*8);if(b.damage>=100&&!b.wrecked){b.wrecked=true;derby.score+=300}}});
