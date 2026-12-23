@@ -11,7 +11,7 @@ begin
  if b.level>=20 then raise exception 'Business is already max level';end if;
  cost:=5000*b.level;
  update public.player_wallets set cash=cash-cost,updated_at=now() where player_id=uid and cash>=cost;
- if not found then raise exception 'Insufficient funds. Upgrade cost: $'||cost;end if;
+ if not found then raise exception 'Insufficient funds. Upgrade cost: $%',cost;end if;
  update public.player_businesses set level=level+1 where id=b.id returning level into new_level;
  select cash into balance from public.player_wallets where player_id=uid;
  insert into public.wallet_transactions(player_id,delta,balance_after,transaction_type,reference_id,description)
