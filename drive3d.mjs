@@ -7,7 +7,7 @@ const keys=new Set();
 if(mount){
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x18242a);scene.fog=new THREE.Fog(0x18242a,90,360);
  const camera=new THREE.PerspectiveCamera(62,1,.1,650);
- const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;mount.append(renderer.domElement);
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;mount.append(renderer.domElement);renderer.domElement.style.width="100%";renderer.domElement.style.height="100%";renderer.domElement.style.display="block";
  scene.add(new THREE.HemisphereLight(0xc7d9e2,0x263027,2));
  const sun=new THREE.DirectionalLight(0xffe2b4,2.5);sun.position.set(-80,130,65);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(620,620),new THREE.MeshStandardMaterial({color:0x34473b,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
