@@ -1,0 +1,10 @@
+create or replace function private.save_vehicle_engine_tune(p_vehicle_id uuid,p_engine_tune jsonb) returns void language plpgsql security definer set search_path='' as $$
+declare uid uuid:=auth.uid();boost numeric;timing numeric;rev integer;fuel numeric;settings jsonb;
+begin if uid is null then raise exception 'Authentication required';end if;if not exists(select 1 from public.player_vehicles where id=p_vehicle_id and owner_id=uid) then raise exception 'Vehicle not owned';end if;if jsonb_typeof(p_engine_tune)<>'object' then raise exception 'Engine tune must be an object';end if;
+boost:=coalesce((p_engine_tune->>'boost_psi')::numeric,0);timing:=coalesce((p_engine_tune->>'ignition_timing')::numeric,0);rev:=coalesce((p_engine_tune->>'rev_limiter')::integer,6500);fuel:=coalesce((p_engine_tune->>'fuel_map')::numeric,0);
+if boost not between 0 and 30 then raise exception 'Boost must be between 0 and 30 PSI';end if;if timing not between -5 and 20 then raise exception 'Ignition timing must be between -5 and 20 degrees';end if;if rev not between 5000 and 9000 then raise exception 'Rev limiter must be between 5000 and 9000 RPM';end if;if fuel not between -10 and 10 then raise exception 'Fuel map must be between -10 and +10';end if;
+settings:=jsonb_build_object('boost_psi',boost,'ignition_timing',timing,'rev_limiter',rev,'fuel_map',fuel);
+insert into public.vehicle_builds(vehicle_id,owner_id,engine_tune) values(p_vehicle_id,uid,settings) on conflict(vehicle_id) do update set engine_tune=excluded.engine_tune,updated_at=now();end $$;
+revoke all on function private.save_vehicle_engine_tune(uuid,jsonb) from public,anon;grant execute on function private.save_vehicle_engine_tune(uuid,jsonb) to authenticated;
+create or replace function public.save_vehicle_engine_tune(p_vehicle_id uuid,p_engine_tune jsonb) returns void language sql security invoker set search_path='' as $$ select private.save_vehicle_engine_tune(p_vehicle_id,p_engine_tune); $$;
+revoke all on function public.save_vehicle_engine_tune(uuid,jsonb) from public,anon;grant execute on function public.save_vehicle_engine_tune(uuid,jsonb) to authenticated;
