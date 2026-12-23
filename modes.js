@@ -88,8 +88,9 @@
     if(!circuit||circuit.done)return;
     circuit.time+=dt;
     const accel=keys.has("ArrowUp")||keys.has("KeyW"),brake=keys.has("ArrowDown")||keys.has("KeyS"),left=keys.has("ArrowLeft")||keys.has("KeyA"),right=keys.has("ArrowRight")||keys.has("KeyD");
-    circuit.speed=clamp(circuit.speed+(accel?35:-4)*dt-(brake?95*dt:0),0,150);
-    circuit.lane=clamp(circuit.lane+((right?1:0)-(left?1:0))*1.65*dt,-1.65,1.65);
+    const wear=window.SHIFTDurability?.performance()||{};
+    circuit.speed=clamp(circuit.speed+(accel?35*(wear.engine||1):-4)*dt-(brake?95*(wear.brakes||1)*dt:0),0,150);
+    circuit.lane=clamp(circuit.lane+((right?1:0)-(left?1:0))*1.65*(1+(1-(wear.suspension||1))*.35)*dt,-1.65,1.65);
     circuit.theta+=circuit.speed/250*dt; circuit.miles+=circuit.speed*dt/3600;circuit.milesPending+=circuit.speed*dt/3600;if(circuit.milesPending>=.01){window.dispatchEvent(new CustomEvent("mco:vehicle-mileage",{detail:{miles:circuit.milesPending,mode:"circuit"}}));award("mileage",0,0,{miles:circuit.milesPending});circuit.milesPending=0;}
     const grip=Math.abs(circuit.lane)>1.2?.55:1;circuit.speed*=grip===1?1:Math.pow(.995,dt*60);
     circuit.bots.forEach(b=>{b.theta+=b.speed/250*dt});
