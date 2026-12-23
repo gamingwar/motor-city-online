@@ -13,6 +13,9 @@ jobs:
         with:
           node-version: 22
       - run: node --check cloud.js
+      - run: node --check art.js
+      - run: node --check modes.js
+      - run: node --check game-engine.js
       - run: node --check drive3d.mjs
       - run: node scripts/check-browser-syntax.cjs
       - run: node --test tests/*.test.cjs
