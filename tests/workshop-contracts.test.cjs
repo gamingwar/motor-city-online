@@ -28,3 +28,11 @@ test('server contracts are isolated with RLS, unique active entries and restrict
  assert.match(sql,/revoke all on function public\..*settle_shift_contract.*from public,anon/i);
  assert.match(sql,/for update/i);
 });
+test('local pink slips require a spare car, preserve lineage, and forfeit on abandonment',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/s\.owned\.length<2\|\|!available\.length/);
+ assert.match(html,/event:"Pink-slip win"/);assert.match(html,/event:"Pink-slip loss"/);
+ assert.match(html,/if\(s\.pendingPinkSlip\)\{const lost=completePinkSlip\(false\)/);
+ assert.match(html,/if\(s\.pendingPinkSlip&&!confirm\("Forfeit/);
+ assert.match(html,/data-sellcar/);
+});
