@@ -90,3 +90,12 @@ test("SHIFT maintenance supports individual repairs and improved arcade road dre
   assert.ok(modes.includes("Arcade track dressing") && modes.includes("wear.brakes"));
   assert.ok(art.includes("const stripe=id==="));
 });
+
+test("SHIFT 3D cars use sculpted arcade body geometry and modeled glazing", () => {
+  const drive = read("drive3d.mjs");
+  assert.ok(drive.includes("new THREE.ExtrudeGeometry(footprint"));
+  assert.ok(drive.includes("Faceted cabin with sloped glass surfaces"));
+  assert.ok(drive.includes("Arcade-readable side glazing"));
+  assert.ok(drive.includes("grilleMat"));
+  assert.ok(drive.includes("TorusGeometry(.31"));
+});
