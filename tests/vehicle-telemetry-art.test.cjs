@@ -8,6 +8,10 @@ const read = name => fs.readFileSync(path.join(root, name), "utf8");
 test("vehicle artwork provides three interactive views and product illustrations", () => {
   const art = read("art.js"), html = read("index.html"), cloud = read("cloud.js");
   for (const view of ["SIDE PROFILE", "FRONT VIEW", "REAR VIEW"]) assert.ok(art.includes(view));
+  assert.ok(html.includes('id:"chevelle",name:"1970 Chevrolet Chevelle SS 454 · Blackout"'));
+  assert.ok(art.includes('chevelle:"M29 128'));
+  assert.ok(cloud.includes('chevelle:"Chevelle SS 454"'));
+  assert.ok(read("supabase/migrations/034_chevrolet_chevelle_ss.sql").includes("Chevelle SS 454"));
   assert.ok(art.includes("data-art-prev") && art.includes("data-art-next"));
   for (const product of ["intake", "exhaust", "ecu", "cam", "tires", "brakes", "suspension", "body", "utility"]) assert.ok(art.includes(product));
   assert.ok(html.includes('MCOArt.gallery(c,true)'));
