@@ -51,3 +51,13 @@ dialog{box-shadow:0 30px 90px #000b}dialog::backdrop{background:#02070bc9;backdr
 .track .racecar,.track .racecar.opponent{width:var(--drag-car-width);height:auto;background:none!important;border:0;border-radius:0;top:95px;transition:left .05s linear;filter:drop-shadow(0 2px 1px #0008);z-index:3}
 .track .racecar.opponent{top:170px}.track .racecar canvas{display:block;width:100%;height:auto}.track .racecar:before,.track .racecar:after{content:none}.track .finish{right:7%;top:89px;width:8px;background:repeating-linear-gradient(0deg,#fff 0 7px,#101719 7px 14px)}
 @media(max-width:520px){.track{--drag-car-width:72px}.track .racecar{top:111px}.track .racecar.opponent{top:186px}.drag-distance{font-size:8px}}
+
+/* Garage dashboard: keep the active car in view and group controls by task. */
+.garage-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 16px;padding:7px;background:#111d24;border:1px solid #38525d;border-radius:9px}
+.garage-tabs button{flex:1;min-width:115px;background:#192b34;border-color:#38515c;font-size:12px;font-weight:800;padding:10px 8px}
+.garage-tabs button.active{background:#bc8d43;color:#101820;border-color:#f0c477}
+.garage-grid{grid-template-columns:minmax(230px,.75fr) minmax(0,1.45fr);align-items:start}
+.garage-grid>#garageDetails{min-width:0;display:grid;gap:14px}.garage-grid>#garageDetails>.panel{margin:0}.garage-grid [data-garage-view][hidden]{display:none!important}
+.garage-grid #garageCars{grid-template-columns:1fr;gap:10px}.garage-grid #garageCars .car-card.selected{border-color:#e0b86d;background:#203039}
+.garage-grid #vehicleLedger{margin-top:12px}.garage-grid select#ledgerScope{margin:5px;padding:7px}
+@media(max-width:760px){.garage-grid{grid-template-columns:1fr}.garage-grid #garageCars{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.garage-tabs button{min-width:98px}}

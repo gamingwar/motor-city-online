@@ -34,3 +34,9 @@ test('drag artwork is lightweight and uses ten distinct silhouettes and safe pai
  assert.ok(draws>100);
  assert.match(html,/drag-art\.js/);assert.match(html,/drawDragCars\(\)/);
 });
+test('garage keeps vehicle selection visible and separates maintenance, tuning and history',()=>{
+ for(const panel of ['overview','parts','tune','service','history'])assert.match(html,new RegExp('data-garage-tab="'+panel+'"'));
+ assert.match(html,/id="shiftPartsStatus"/);assert.match(html,/id="shiftGlovebox"/);
+ assert.match(html,/id="ledgerScope"/);assert.match(html,/s.owned.includes\(c.id\)/);
+ assert.match(html,/p.hidden=!p.dataset.garageView.split/);
+});
