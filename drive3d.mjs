@@ -96,9 +96,9 @@ if(mount){
  async function disconnectMultiplayer(){const ch=cityChannel,client=realtimeClient;cityChannel=null;realtimeClient=null;localUserId=null;if(ch&&client){try{await client.removeChannel(ch)}catch{}}for(const r of remoteCars.values())scene.remove(r.group);remoteCars.clear()}
  document.addEventListener("mco:online-ready",()=>{barnRetryAt=0;realtimeRetryAt=0;if(document.getElementById("drive3d")?.classList.contains("active")){loadBarnSpawns();connectMultiplayer()}});
  document.addEventListener("mco:offline",disconnectMultiplayer);
- window.addEventListener("pagehide",disconnectMultiplayer);
+ window.addEventListener("pagehide",()=>{if(mileageBuffer>0)window.dispatchEvent(new CustomEvent("mco:vehicle-mileage",{detail:{miles:mileageBuffer,mode:"free-drive"}}));disconnectMultiplayer()});
 
- let x=0,z=12,yaw=0,speed=0,checkpoint=0,score=0,finished=false,last=0,raceActive=false,raceStart=0,playerFinish=null,opponentFinish=null,opponentIndex=0,raceResult=false;
+ let x=0,z=12,yaw=0,speed=0,checkpoint=0,score=0,finished=false,last=0,mileageBuffer=0,mileageClock=0,raceActive=false,raceStart=0,playerFinish=null,opponentFinish=null,opponentIndex=0,raceResult=false;
  function resize(){const w=Math.max(320,mount.clientWidth),h=Math.max(280,mount.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
  new ResizeObserver(resize).observe(mount);resize();
  function reset(){x=0;z=12;yaw=0;speed=0;checkpoint=0;score=0;finished=false;raceActive=false;raceStart=0;playerFinish=null;opponentFinish=null;opponentIndex=0;raceResult=false;opponentCar.visible=false;opponentCar.position.set(4,0,12);markers.forEach(m=>{m.hit=false;m.mesh.visible=true});document.getElementById("drive3dTime").textContent="--";document.getElementById("drive3dOpponent").textContent="Ready";status.textContent="Cruise the grid or start a 3D city sprint."}
@@ -110,7 +110,7 @@ if(mount){
   if(active){wasActive=true;if(window.MotorCityCloud?.getSession()&&!cityChannel&&!connecting&&Date.now()>realtimeRetryAt)connectMultiplayer();
    if(!barnReady&&window.MotorCityCloud?.getSession()&&Date.now()>barnRetryAt)loadBarnSpawns();
    const forward=keys.has("KeyW")||keys.has("ArrowUp"),reverse=keys.has("KeyS")||keys.has("ArrowDown"),left=keys.has("KeyA")||keys.has("ArrowLeft"),right=keys.has("KeyD")||keys.has("ArrowRight");
-   speed=Math.max(-18,Math.min(82,speed+(forward?31:reverse?-48:-7)*dt));yaw+=((right?1:0)-(left?1:0))*dt*(.25+Math.abs(speed)*.018)*Math.sign(speed||1);
+   speed=Math.max(-18,Math.min(82,speed+(forward?31:reverse?-48:-7)*dt));mileageBuffer+=Math.abs(speed)*dt/3600;mileageClock+=dt;if(mileageClock>=1){if(mileageBuffer>0)window.dispatchEvent(new CustomEvent("mco:vehicle-mileage",{detail:{miles:mileageBuffer,mode:"free-drive"}}));mileageBuffer=0;mileageClock=0;}yaw+=((right?1:0)-(left?1:0))*dt*(.25+Math.abs(speed)*.018)*Math.sign(speed||1);
    const nx=x+Math.sin(yaw)*speed*dt,nz=z+Math.cos(yaw)*speed*dt;
    let blocked=false;for(const o of obstacles)if(Math.abs(nx-o.x)<o.rx&&Math.abs(nz-o.z)<o.rz){blocked=true;break}
    if(!blocked){x=nx;z=nz}else{speed*=-.28;status.textContent="Building contact · ease off and steer clear."}
