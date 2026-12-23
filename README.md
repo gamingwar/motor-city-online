@@ -1,22 +1,32 @@
 # Motor City Online
 
-A browser-based automotive multiplayer world inspired by classic online car-life games.
+A browser-based automotive life and racing game inspired by the social car culture of classic online racers.
 
-## Design
+## Playable build
 
-- Manual drag racing, classic top-down circuit racing, and demolition derbies.
-- 3D racing with detailed 2D garages, tuning, dealerships, and marketplace interfaces.
-- Persistent player garages, shared city instances, auctions, and a mixed NPC/player economy.
-- Advanced component tuning, realistic mechanical wear, and visual derby damage.
-- Racing crews with territory, rankings, competitions, and shared resources.
-- Rare barn finds and player-owned automotive businesses staffed by AI and players.
+- Manual five-speed quarter-mile drag racing with staging, launch control, RPM and shift timing.
+- Five independent gear ratios, final drive, suspension balance and tire-compound tuning.
+- Engine heat, mechanical wear, repair costs and performance loss.
+- Classic top-down three-lap circuit racing.
+- Demolition derby against AI opponents with visual damage, impact scoring and survival.
+- Garage, vehicle upgrades, dealership, NPC parts counter, crew creation and local campaign saves.
+- Responsive dark automotive UI; no external image assets.
 
-## Development status
+## Online foundation
 
-This repository is being converted from the retired Steel Alert prototype. The previous game is not part of Motor City Online. The current phase is a zero-cost prototype using local development and free-tier services only. No paid hosting, subscriptions, or upgrades may be enabled without explicit approval.
+The separate Motor City Online Supabase project is connected to the browser account UI. Players can create an account, initialize a persistent online profile, purchase catalog vehicles and parts, form or join crews, purchase active marketplace listings, and open a tuning-shop business. Database-side functions validate account ownership and wallet balances. The browser only contains the public publishable key.
 
-Supabase is the planned persistence/authentication layer. It does not replace an authoritative real-time racing server; that capability will be prototyped locally before any hosting decision.
+**Important current boundary:** the local playable racing campaign still stores its cash, race rewards and tuning locally. Online wallet and inventory transactions are persistent, but race rewards are not yet server-validated or synced. Public shared city instances, real-time player presence, player-to-player live racing, auctions/escrow polish, AI employees, barn-find exploration and business operations remain in development.
 
-## Safety and secrets
+## Zero-cost rule
 
-Never commit database passwords, Supabase service-role/secret keys, or other private credentials. Browser code may use only the project's public publishable/anon key with appropriate row-level security.
+Development and early testing must remain at **$0**. Use local development, GitHub Pages and the existing free-tier Supabase project only. Do not enable paid plans, paid compute, custom domains, paid services or usage-based features without explicit approval.
+
+## Development
+
+- Static browser app: index.html, cloud.js, game-engine.js, modes.js.
+- Database bootstrap and changes: supabase/migrations/.
+- Tests: node --test tests/*.test.cjs (no package installation required).
+- GitHub Actions runs the automated tests on pushes and pull requests.
+
+Never commit service-role/secret keys, passwords or private credentials.
