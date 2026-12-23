@@ -1,0 +1,11 @@
+alter table public.player_wallets add column if not exists last_daily_claim_at timestamptz;
+alter table public.wallet_transactions drop constraint if exists wallet_transactions_transaction_type_check;
+alter table public.wallet_transactions add constraint wallet_transactions_transaction_type_check check(transaction_type in('welcome_grant','daily_reward','vehicle_purchase','part_purchase','marketplace_purchase','marketplace_sale','business_license','race_reward','repair','business_wage','business_revenue','crew_contribution','crew_withdrawal','territory_investment','auction_bid','auction_refund','auction_sale','garage_expansion'));
+create or replace function private.claim_daily_reward() returns bigint language plpgsql security definer set search_path='' as $$
+declare uid uuid:=auth.uid();w public.player_wallets;balance bigint;begin if uid is null then raise exception 'Authentication required';end if;perform private.initialize_motor_city_player();select * into w from public.player_wallets where player_id=uid for update;
+if w.last_daily_claim_at is not null and w.last_daily_claim_at>now()-interval '24 hours' then raise exception 'Daily driver bonus already claimed. Come back in 24 hours.';end if;
+update public.player_wallets set cash=cash+1500,reputation=reputation+5,last_daily_claim_at=now(),updated_at=now() where player_id=uid;select cash into balance from public.player_wallets where player_id=uid;
+insert into public.wallet_transactions(player_id,delta,balance_after,transaction_type,description) values(uid,1500,balance,'daily_reward','Daily driver bonus');return balance;end $$;
+revoke all on function private.claim_daily_reward() from public,anon;grant execute on function private.claim_daily_reward() to authenticated;
+create or replace function public.claim_daily_reward() returns bigint language sql security invoker set search_path='' as $$ select private.claim_daily_reward(); $$;
+revoke all on function public.claim_daily_reward() from public,anon;grant execute on function public.claim_daily_reward() to authenticated;
