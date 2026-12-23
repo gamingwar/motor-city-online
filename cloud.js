@@ -81,7 +81,7 @@ async function refreshDragRoom(){
  ]);
  const room=rooms[0];if(!room){dragStatus("Race room is no longer available.");stopDragGame();return}
  dragRoomCode=room.room_code;el("dragRoomCode").value=room.room_code;el("dragRaceBoard").hidden=false;
- const me=members.find(x=>x.player_id===session.user.id),opp=members.find(x=>x.player_id!==session.user.id);
+ const me=members.find(x=>x.player_id===session.user.id),opp=members.find(x=>x.player_id!==session.user.id);if(me){el("dragVehicle").value=me.vehicle_id;el("dragVehicle").disabled=true;}
  el("dragMeName").textContent=(me?.display_name||"You")+(me?.is_ready?" · READY":"");
  el("dragOppName").textContent=(opp?.display_name||"Opponent")+(opp?.is_ready?" · READY":"");
  dragStatus("Room "+room.room_code+" · "+room.status.toUpperCase()+" · "+members.length+"/2 drivers");
@@ -89,7 +89,7 @@ async function refreshDragRoom(){
  el("dragStart").disabled=room.host_user_id!==session.user.id||room.status!=="ready";
  el("dragStart").hidden=room.host_user_id!==session.user.id;
  el("dragLeave").disabled=false;
- if(room.status==="racing"&&room.starts_at&&!dragGame)startDragGame(room.starts_at,Number(me?.vehicle?.catalog_vehicle?.horsepower)||300);
+ if(room.status==="racing"&&room.starts_at&&!dragGame)startDragGame(room.starts_at,Number(me?.vehicle?.catalog_vehicle?.horsepower)||300,me?.vehicle_id);
  if(room.status!=="racing"&&dragGame&&!dragGame.done)stopDragGame();
  if(results.length){
   const sorted=[...results].sort((a,b)=>(Number(a.elapsed_seconds)+Number(a.reaction_seconds))-(Number(b.elapsed_seconds)+Number(b.reaction_seconds)));
@@ -110,7 +110,7 @@ function startDragGame(startsAt,hp){
   if(until>0){el("dragCountdown").textContent="LIGHTS IN "+(until/1000).toFixed(1)+"s";requestAnimationFrame(tick);return}
   if(!g.launchAt){el("dragCountdown").textContent="GREEN · LAUNCH!";if(dragThrottle){g.launchAt=Date.now();g.reaction=(g.launchAt-g.startAt)/1000}}
   if(g.launchAt){
-   if(dragThrottle){const ratio=[3.2,2.1,1.5,1.15,.9][g.gear-1]||.9;g.rpm=Math.min(g.revLimiter+700,g.rpm+dt*(1550+g.speed*36)*ratio);const power=4.2+g.hp/78;g.speed=Math.min(92,g.speed+(power*(g.rpm>g.revLimiter?-0.22:1)-g.penalty)*dt);g.distance+=g.speed*dt}
+   if(dragThrottle){const ratio=Number(g.gearRatios[g.gear-1])||.9;g.rpm=Math.min(g.revLimiter+700,g.rpm+dt*(1550+g.speed*36)*ratio*g.finalDrive/3.73);const grip=({street:1,sport:1.03,drag:1.08,slick:1.1}[g.tire]||1);const power=(4.2+g.hp/78)*(1+g.boost*.008)*(1+g.timing*.002)*(1+g.fuelMap*.0005)*(g.finalDrive/3.73)*grip;g.speed=Math.min(92,g.speed+(power*(g.rpm>g.revLimiter?-0.22:1)-g.penalty)*dt);g.distance+=g.speed*dt}
    else {g.speed=Math.max(0,g.speed-1.6*dt);g.distance+=g.speed*dt;g.rpm=Math.max(1000,g.rpm-1700*dt)}
    el("dragCountdown").textContent="GEAR "+g.gear+" · "+Math.round(g.rpm)+" RPM";
    el("dragMeProgress").style.width=Math.min(100,g.distance/402.3*100)+"%";
@@ -126,7 +126,7 @@ el("createOnlineDrag").onclick=()=>run(async()=>{const vehicle=el("dragVehicle")
 el("joinOnlineDrag").onclick=()=>run(async()=>{const code=el("dragRoomCode").value.trim().toUpperCase(),vehicle=el("dragVehicle").value;if(!/^[A-F0-9]{6}$/.test(code))throw Error("Enter a valid six-character race code.");if(!vehicle)throw Error("Buy an online vehicle first.");const id=await api("rpc/join_online_drag_room","POST",{p_room_code:code,p_vehicle_id:vehicle});dragRoomId=typeof id==="string"?id:id?.join_online_drag_room||id;dragRoomCode=code;await connectDragChannel();await refreshDragRoom();if(!dragRoomPoll)dragRoomPoll=setInterval(()=>{if(dragRoomId&&dlg.open)run(refreshDragRoom)},2500);msg("Joined online drag room "+code+".")});
 el("dragReady").onclick=()=>run(async()=>{if(!dragRoomId)return;const members=await api("online_drag_members?room_id=eq."+dragRoomId+"&select=player_id,is_ready");const me=members.find(x=>x.player_id===session.user.id);await api("rpc/set_online_drag_ready","POST",{p_room_id:dragRoomId,p_ready:!me?.is_ready});await refreshDragRoom();broadcastDrag("room-refresh",{})});
 el("dragStart").onclick=()=>run(async()=>{if(!dragRoomId)return;const starts=await api("rpc/start_online_drag_room","POST",{p_room_id:dragRoomId});await broadcastDrag("race-start",{starts_at:starts});await refreshDragRoom();msg("Race countdown started · get ready!")});
-el("dragLeave").onclick=()=>run(async()=>{if(dragRoomId)await api("rpc/leave_online_drag_room","POST",{p_room_id:dragRoomId});if(dragChannel&&dragClient)await dragClient.removeChannel(dragChannel);dragChannel=null;dragRoomId=null;dragRoomCode=null;stopDragGame();dragOpponent={distance:0,speed:0,gear:1};el("dragRaceBoard").hidden=true;dragStatus("You left the race room.");});
+el("dragLeave").onclick=()=>run(async()=>{if(dragRoomId)await api("rpc/leave_online_drag_room","POST",{p_room_id:dragRoomId});if(dragChannel&&dragClient)await dragClient.removeChannel(dragChannel);dragChannel=null;dragRoomId=null;dragRoomCode=null;el("dragVehicle").disabled=false;stopDragGame();dragOpponent={distance:0,speed:0,gear:1};el("dragRaceBoard").hidden=true;dragStatus("You left the race room.");});
 el("dragLaunch").addEventListener("pointerdown",e=>{e.preventDefault();if(dragGame&&!dragGame.done&&Date.now()>=dragGame.startAt){dragThrottle=true;if(!dragGame.launchAt){dragGame.launchAt=Date.now();dragGame.reaction=(dragGame.launchAt-dragGame.startAt)/1000}}});
 ["pointerup","pointercancel","lostpointercapture"].forEach(name=>el("dragLaunch").addEventListener(name,()=>{dragThrottle=false}));
 window.addEventListener("blur",()=>{dragThrottle=false});
