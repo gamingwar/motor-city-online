@@ -53,3 +53,13 @@ test("career ledger tracks additional driver stats and ownership transfer counts
   assert.ok(html.includes("tuningSpend"));
   assert.ok(html.includes("Ownership transfers"));
 });
+
+test("local odometers include 3D free driving and derby/circuit distance", () => {
+  const html = read("index.html"), modes = read("modes.js"), drive = read("drive3d.mjs");
+  assert.ok(html.includes('mode!=="free-drive"'));
+  assert.ok(drive.includes('mode:"free-drive"'));
+  assert.ok(modes.includes('mode:"circuit"'));
+  assert.ok(modes.includes('mode:"derby"'));
+  assert.ok(modes.includes("impacts:0"));
+  assert.ok(modes.includes("hits:derby.impacts"));
+});
