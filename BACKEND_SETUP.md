@@ -15,7 +15,8 @@ The account panel supports email sign-up/sign-in and initializes:
 - Parts inventory and catalog.
 - Racing crews and memberships.
 - Player marketplace listings.
-- Player-owned tuning-shop businesses, AI employees and player employee invitations.\n- Append-only wallet transaction history.
+- Player-owned tuning-shop businesses, AI employees and player employee invitations.
+- Append-only wallet transaction history.
 - Barn-find discoveries and crew territory foundations.
 
 ## Security model
