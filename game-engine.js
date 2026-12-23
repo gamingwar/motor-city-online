@@ -11,7 +11,7 @@
     const boost=1+clamp(settings.boost??0,0,30)*.012;
     const timing=1+clamp(settings.timing??0,-5,20)*.004;
     const fuel=1+clamp(settings.fuelMap??0,-10,10)*.002;
-    return (13.8*power*boost*timing*fuel*ratio*final*tire*balance*(.65+clamp(o.launchQuality,0,1)*.45))/(o.weight/3400);
+    const d=o.durability||{};\n    return (13.8*power*boost*timing*fuel*ratio*final*tire*balance*(d.engine??1)*(d.transmission??1)*(d.traction??1)*(d.suspension??1)*(.65+clamp(o.launchQuality,0,1)*.45))/(o.weight/3400);
   }
   function shiftQuality(rpm,revLimiter=7600){const low=revLimiter*.68,high=revLimiter*.84;return rpm>=low&&rpm<=high?"clean":"miss";}
   function conditionAfterRun(condition,temp,penalty){return clamp(condition-.8-penalty*.8-Math.max(0,temp-220)*.035,55,100);}
