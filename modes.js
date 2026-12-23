@@ -91,7 +91,7 @@
     const wear=window.SHIFTDurability?.performance()||{};
     circuit.speed=clamp(circuit.speed+(accel?35*(wear.engine||1):-4)*dt-(brake?95*(wear.brakes||1)*dt:0),0,150);
     circuit.lane=clamp(circuit.lane+((right?1:0)-(left?1:0))*1.65*(1+(1-(wear.suspension||1))*.35)*dt,-1.65,1.65);
-    circuit.theta+=circuit.speed/250*dt; circuit.miles+=circuit.speed*dt/3600;circuit.milesPending+=circuit.speed*dt/3600;if(circuit.milesPending>=.01){window.dispatchEvent(new CustomEvent("mco:vehicle-mileage",{detail:{miles:circuit.milesPending,mode:"circuit"}}));award("mileage",0,0,{miles:circuit.milesPending});circuit.milesPending=0;}
+    circuit.theta+=circuit.speed/250*dt; circuit.miles+=circuit.speed*dt/3600;circuit.milesPending+=circuit.speed*dt/3600;if(circuit.milesPending>=.01){window.dispatchEvent(new CustomEvent("mco:vehicle-mileage",{detail:{miles:circuit.milesPending,mode:"circuit"}}));circuit.milesPending=0;}
     const grip=Math.abs(circuit.lane)>1.2?.55:1;circuit.speed*=grip===1?1:Math.pow(.995,dt*60);
     circuit.bots.forEach(b=>{b.theta+=b.speed/250*dt});
     for(const o of circuit.obstacles){
@@ -121,7 +121,7 @@
   }
   function updateDerby(dt){
     if(!derby||derby.done)return;derby.time-=dt;const p=derby.player,forward=keys.has("ArrowUp")||keys.has("KeyW"),reverse=keys.has("ArrowDown")||keys.has("KeyS"),left=keys.has("ArrowLeft")||keys.has("KeyA"),right=keys.has("ArrowRight")||keys.has("KeyD");
-    const speed=Math.hypot(p.vx,p.vy);derby.miles+=speed*dt*.00015;derby.milesPending+=speed*dt*.00015;if(derby.milesPending>=.05){window.dispatchEvent(new CustomEvent("mco:vehicle-mileage",{detail:{miles:derby.milesPending,mode:"derby"}}));award("mileage",0,0,{miles:derby.milesPending});derby.milesPending=0;}p.angle+=((right?1:0)-(left?1:0))*dt*(.8+speed*.025);
+    const speed=Math.hypot(p.vx,p.vy);derby.miles+=speed*dt*.00015;derby.milesPending+=speed*dt*.00015;if(derby.milesPending>=.05){window.dispatchEvent(new CustomEvent("mco:vehicle-mileage",{detail:{miles:derby.milesPending,mode:"derby"}}));derby.milesPending=0;}p.angle+=((right?1:0)-(left?1:0))*dt*(.8+speed*.025);
     if(forward){p.vx+=Math.cos(p.angle)*p.power*dt;p.vy+=Math.sin(p.angle)*p.power*dt}if(reverse){p.vx-=Math.cos(p.angle)*130*dt;p.vy-=Math.sin(p.angle)*130*dt}
     p.vx*=Math.pow(.985,dt*60);p.vy*=Math.pow(.985,dt*60);p.x+=p.vx*dt;p.y+=p.vy*dt;
     if(p.x<78||p.x>882||p.y<78||p.y>442){p.x=clamp(p.x,78,882);p.y=clamp(p.y,78,442);p.vx*=-.55;p.vy*=-.55;p.damage=Math.min(100,p.damage+2)}

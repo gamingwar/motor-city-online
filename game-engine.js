@@ -19,7 +19,19 @@
   function repairCost(condition){return Math.ceil((100-clamp(condition,0,100))*65);}
   function racePayout(won){return won?900:250;}
   function opponentET(baseHp,playerHp,random=.5){return 14.8+(random-.5)*1.8-(playerHp-baseHp)*.003;}
-  const api={dragAcceleration,shiftQuality,conditionAfterRun,repairCost,racePayout,opponentET};
+  function streetDriveStep(speed,steering,input,dt,vehicle={}){
+    dt=clamp(dt,0,.05);const power=clamp((vehicle.hp||350)/350*3400/(vehicle.weight||3400),.55,1.65),condition=clamp((vehicle.condition??100)/100,.35,1);
+    const limit=clamp(82+18*(power-1),68,100),forward=!!input.forward,reverse=!!input.reverse,handbrake=!!input.handbrake;
+    if(handbrake||forward&&reverse){const brake=(handbrake?62:48)*dt;speed=Math.sign(speed)*Math.max(0,Math.abs(speed)-brake)}
+    else if(forward){speed=Math.min(limit,speed+(speed<0?45:25*power*condition*(1-.55*Math.max(0,speed)/limit))*dt)}
+    else if(reverse){speed=speed>0?Math.max(0,speed-48*dt):Math.max(-18,speed-17*dt)}
+    else{speed=Math.sign(speed)*Math.max(0,Math.abs(speed)-(4+Math.abs(speed)*.06)*dt)}
+    const target=(input.right?1:0)-(input.left?1:0);steering+= (target-steering)*Math.min(1,dt*7);
+    const turn=steering*dt*(.25+Math.min(Math.abs(speed)/20,1)*1.4)*(handbrake?1.3:1)*Math.sign(speed)*Math.min(Math.abs(speed)/3,1);
+    return {speed,steering,turn};
+  }
+  const api={streetDriveStep,dragAcceleration,shiftQuality,conditionAfterRun,repairCost,racePayout,opponentET};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   root.MCOEngine=api;
 })(typeof window!=="undefined"?window:globalThis);
+

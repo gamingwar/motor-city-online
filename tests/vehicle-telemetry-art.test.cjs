@@ -60,7 +60,8 @@ test("career ledger tracks additional driver stats and ownership transfer counts
 
 test("local odometers include 3D free driving and derby/circuit distance", () => {
   const html = read("index.html"), modes = read("modes.js"), drive = read("drive3d.mjs");
-  assert.ok(html.includes('mode!=="free-drive"'));
+  assert.equal((html.match(/addEventListener\("mco:vehicle-mileage"/g)||[]).length,1);
+  assert.ok(html.includes("vehicleRecord(id).miles+=miles"));
   assert.ok(drive.includes('mode:"free-drive"'));
   assert.ok(modes.includes('mode:"circuit"'));
   assert.ok(modes.includes('mode:"derby"'));
@@ -102,3 +103,4 @@ test("SHIFT 3D cars use sculpted arcade body geometry and modeled glazing", () =
   assert.ok(drive.includes("grilleMat"));
   assert.ok(drive.includes("TorusGeometry(.31"));
 });
+
