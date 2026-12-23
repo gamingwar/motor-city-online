@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0d1318"><title>SHIFT | City Drive</title><link rel="stylesheet" href="arcade.css"></head>
+<body><main id="game-shell" aria-label="SHIFT interactive city">
+<div id="phaser-world"></div><div id="loading"><strong>SHIFT</strong><p id="loading-text">Starting the city engine…</p><a href="index.html">Open classic version</a></div>
+<div class="sr-only" id="game-status" aria-live="polite">Loading city</div>
+<div class="sr-only" id="accessible-nav" aria-label="Keyboard city navigation"></div>
+<section id="facility" hidden aria-label="Selected facility"><header><span id="facility-title"></span><button id="close-facility">← Return to city</button></header><iframe id="facility-frame" title="SHIFT facility" src="index.html?arcade=1"></iframe></section>
+</main><script src="city-model.js"></script><script src="arcade.js"></script>
+</body></html>
