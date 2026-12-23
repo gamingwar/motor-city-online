@@ -18,13 +18,13 @@ The account panel supports email sign-up/sign-in and initializes:
 - Player-owned tuning-shop businesses, AI employees and player employee invitations.
 - Append-only wallet transaction history, escrowed vehicle auctions and garage capacity expansion.
 - Barn-find spawns, discoveries and restoration transactions.
-- Crew districts, influence standings, and shared crew bank deposits/withdrawals.
+- Crew districts, influence standings, shared crew bank deposits/withdrawals, and scheduled crew events.
 
 ## Security model
 
 All public-schema tables have RLS enabled. Owner-specific rows are scoped by auth.uid(). Direct client writes to wallet, inventory, vehicles, builds, marketplace and business records are blocked; controlled RPC functions perform purchases and ownership changes after checking the authenticated player and available funds. RPC execute permissions are revoked from anon and public, and granted only to authenticated.
 
-The privileged SECURITY DEFINER transaction functions live in the non-exposed private schema. Public API wrappers are SECURITY INVOKER; execute permission is revoked from anon/public and granted to authenticated. The private functions check auth.uid(), use an empty search path, and validate ownership, garage capacity and transaction values. Review migrations 003 through 013.
+The privileged SECURITY DEFINER transaction functions live in the non-exposed private schema. Public API wrappers are SECURITY INVOKER; execute permission is revoked from anon/public and granted to authenticated. The private functions check auth.uid(), use an empty search path, and validate ownership, garage capacity and transaction values. Review migrations 003 through 015.
 
 ## Current limitations
 
