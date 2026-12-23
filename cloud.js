@@ -98,11 +98,10 @@ async function refreshDragRoom(){
  if(room.status==="completed"){el("dragCountdown").textContent="RACE COMPLETE";stopDragGame()}
  if(room.status==="cancelled"||room.expires_at&&Date.now()>new Date(room.expires_at).getTime()){dragStatus("Room closed or expired.");stopDragGame()}
 }
-function startDragGame(startsAt,hp){
- const start=Date.parse(startsAt);dragGame={startAt:start,hp,launchAt:0,reaction:null,distance:0,speed:0,rpm:1000,gear:1,done:false,last:performance.now(),lastSend:0,revLimiter:7600,penalty:0};dragThrottle=false;
+function startDragGame(startsAt,hp,vehicleId){
+ const start=Date.parse(startsAt);dragGame={startAt:start,hp,vehicleId,gearRatios:[3.2,2.1,1.5,1.15,.9],finalDrive:3.73,boost:0,timing:0,fuelMap:0,tire:"street",launchAt:0,reaction:null,distance:0,speed:0,rpm:1000,gear:1,done:false,last:performance.now(),lastSend:0,revLimiter:7600,penalty:0};dragThrottle=false;
  el("dragLaunch").disabled=false;el("dragShift").disabled=false;el("dragCountdown").textContent="STAGED · WAIT FOR GREEN";
- const buildVehicle=el("dragVehicle").value;
- api("vehicle_builds?vehicle_id=eq."+buildVehicle+"&select=engine_tune").then(rows=>{if(dragGame&&rows[0]?.engine_tune?.rev_limiter)dragGame.revLimiter=Number(rows[0].engine_tune.rev_limiter)}).catch(()=>{});
+ api("vehicle_builds?vehicle_id=eq."+vehicleId+"&select=engine_tune,gear_ratios,final_drive,tire_setup").then(rows=>{const b=rows[0];if(!dragGame||!b)return;dragGame.revLimiter=Number(b.engine_tune?.rev_limiter)||7600;dragGame.boost=Number(b.engine_tune?.boost_psi)||0;dragGame.timing=Number(b.engine_tune?.ignition_timing)||0;dragGame.fuelMap=Number(b.engine_tune?.fuel_map)||0;dragGame.gearRatios=Array.isArray(b.gear_ratios)?b.gear_ratios.map(Number):dragGame.gearRatios;dragGame.finalDrive=Number(b.final_drive)||3.73;dragGame.tire=b.tire_setup||"street"}).catch(()=>{});
  const tick=()=>{
   const g=dragGame;if(!g||g.done)return;
   const now=performance.now(),dt=Math.min(.08,(now-g.last)/1000);g.last=now;
