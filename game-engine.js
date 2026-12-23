@@ -7,9 +7,13 @@
     const balance=1-Math.abs((o.front??50)-(o.rear??50))/500;
     const heat=o.temp>225?Math.max(.65,1-(o.temp-225)/180):1;
     const power=(o.hp/350)*(clamp(o.condition,0,100)/100)*heat;
-    return (13.8*power*ratio*final*tire*balance*(.65+clamp(o.launchQuality,0,1)*.45))/(o.weight/3400);
+    const settings=o.tune||{};
+    const boost=1+clamp(settings.boost??0,0,30)*.012;
+    const timing=1+clamp(settings.timing??0,-5,20)*.004;
+    const fuel=1+clamp(settings.fuelMap??0,-10,10)*.002;
+    return (13.8*power*boost*timing*fuel*ratio*final*tire*balance*(.65+clamp(o.launchQuality,0,1)*.45))/(o.weight/3400);
   }
-  function shiftQuality(rpm){return rpm>=4800&&rpm<=6400?"clean":"miss";}
+  function shiftQuality(rpm,revLimiter=7600){const low=revLimiter*.68,high=revLimiter*.84;return rpm>=low&&rpm<=high?"clean":"miss";}
   function conditionAfterRun(condition,temp,penalty){return clamp(condition-.8-penalty*.8-Math.max(0,temp-220)*.035,55,100);}
   function repairCost(condition){return Math.ceil((100-clamp(condition,0,100))*65);}
   function racePayout(won){return won?900:250;}
