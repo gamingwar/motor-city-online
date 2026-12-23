@@ -1,4 +1,4 @@
-# Motor City Online
+# SHIFT — Street Hustle, Imports, Fast Tuning
 
 **Play:** https://gamingwar.github.io/motor-city-online/  
 **Repository:** https://github.com/gamingwar/motor-city-online
@@ -6,6 +6,8 @@
 A browser-based automotive life and racing game inspired by the social car culture of classic online racers.
 
 ## Playable build
+
+**SHIFT** is a street-racing and automotive-culture game: build your ride, tune it, race it, and make your name. The acronym stands for **Street Hustle, Imports, Fast Tuning**. The project keeps its existing GitHub Pages address while the in-game brand changes.
 
 - Manual five-speed quarter-mile drag racing with staging, launch control, RPM and shift timing.
 - Five independent gear ratios, final drive, suspension balance, tire compound, turbo boost, ignition timing, rev limiter and fuel-map tuning.
@@ -22,7 +24,7 @@ A browser-based automotive life and racing game inspired by the social car cultu
 
 ## Online foundation
 
-The separate Motor City Online Supabase project is connected to the browser account UI. The 3D city now supports authenticated private-channel presence and low-frequency vehicle-position broadcasts for small multiplayer tests. Players can create an account, initialize a persistent online profile, purchase catalog vehicles and parts, form or join crews, purchase active marketplace listings, bid in escrowed vehicle auctions, expand garage capacity, persist five-speed drivetrain, suspension and engine setups, open tuning shops, dealerships, parts stores and restoration shops, upgrade business levels for greater hourly income, buy wholesale parts stock, sell parts to other players, collect revenue and process employee payroll, hire AI staff, invite real players to work in a shop, use a shared crew bank, invest in district influence, and persist rare barn-find discoveries/restorations. Database-side functions validate account ownership and wallet balances. The browser only contains the public publishable key. Persistent vehicle telemetry and ownership history are stored in Supabase with RLS; full mechanical service is wallet-backed, and player-owned shops can accept escrowed repair, restoration, detailing and inspection jobs. Service escrow is refunded if the vehicle transfers before a shop accepts the job.
+The separate SHIFT Supabase project is connected to the browser account UI. The 3D city now supports authenticated private-channel presence and low-frequency vehicle-position broadcasts for small multiplayer tests. Players can create an account, initialize a persistent online profile, purchase catalog vehicles and parts, form or join crews, purchase active marketplace listings, bid in escrowed vehicle auctions, expand garage capacity, persist five-speed drivetrain, suspension and engine setups, open tuning shops, dealerships, parts stores and restoration shops, upgrade business levels for greater hourly income, buy wholesale parts stock, sell parts to other players, collect revenue and process employee payroll, hire AI staff, invite real players to work in a shop, use a shared crew bank, invest in district influence, and persist rare barn-find discoveries/restorations. Database-side functions validate account ownership and wallet balances. The browser only contains the public publishable key. Persistent vehicle telemetry and ownership history are stored in Supabase with RLS; full mechanical service is wallet-backed, and player-owned shops can accept escrowed repair, restoration, detailing and inspection jobs. Service escrow is refunded if the vehicle transfers before a shop accepts the job.
 
 **Important current boundary:** local campaign cash, tuning and local per-car telemetry remain in this browser profile. Online odometer and race telemetry sync only when the player owns the matching online vehicle; race results are client-reported and marked as such, so they are not suitable for ranked leaderboards or stakes. Marketplace and auction ownership transfers preserve the vehicle's lifetime history. Pink-slip wagering/settlement gameplay is not yet integrated. Online drag rooms remain friendly/unranked. A dedicated authoritative game server is not deployed.
 
