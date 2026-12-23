@@ -18,6 +18,31 @@ if(mount){
   const roadZ=new THREE.Mesh(new THREE.PlaneGeometry(600,22),roadMat);roadZ.rotation.x=-Math.PI/2;roadZ.position.set(0,0,i*80);roadZ.receiveShadow=true;scene.add(roadZ);
   for(let side of [-1,1]){const line=new THREE.Mesh(new THREE.PlaneGeometry(.22,600),lineMat);line.rotation.x=-Math.PI/2;line.position.set(i*80+side*10,.02,0);scene.add(line);const line2=new THREE.Mesh(new THREE.PlaneGeometry(600,.22),lineMat);line2.rotation.x=-Math.PI/2;line2.position.set(0,.02,i*80+side*10);scene.add(line2)}
  }
+ // Painted lane dashes, raised curbs, sidewalks and arcade street lamps.
+ const dashMat=new THREE.MeshStandardMaterial({color:0xf2d58a,emissive:0x3b2910,emissiveIntensity:.18});
+ const curbMat=new THREE.MeshStandardMaterial({color:0xd65d4d,roughness:.78});
+ const walkMat=new THREE.MeshStandardMaterial({color:0x69777b,roughness:1});
+ const lampMat=new THREE.MeshStandardMaterial({color:0x25343b,metalness:.35,roughness:.55});
+ const lampGlow=new THREE.MeshStandardMaterial({color:0xf4d58a,emissive:0xffc85b,emissiveIntensity:1.8});
+ const dashGeo=new THREE.BoxGeometry(.18,.035,3.2),sideGeo=new THREE.BoxGeometry(3.2,.16,600),curbGeo=new THREE.BoxGeometry(.28,.22,600);
+ for(let i=-3;i<=3;i++){
+  for(const side of [-1,1]){
+   const walkX=new THREE.Mesh(sideGeo,walkMat);walkX.position.set(i*80+side*12.7,.01,0);scene.add(walkX);
+   const walkZ=new THREE.Mesh(new THREE.BoxGeometry(600,.16,3.2),walkMat);walkZ.position.set(0,.01,i*80+side*12.7);scene.add(walkZ);
+   const curbX=new THREE.Mesh(curbGeo,curbMat);curbX.position.set(i*80+side*11.15,.1,0);scene.add(curbX);
+   const curbZ=new THREE.Mesh(new THREE.BoxGeometry(600,.22,.28),curbMat);curbZ.position.set(0,.1,i*80+side*11.15);scene.add(curbZ);
+  }
+  for(let k=-2;k<=2;k++)for(const side of [-1,1]){
+   const dx=new THREE.Mesh(dashGeo,dashMat);dx.position.set(i*80+side*5.25,.035,k*18);scene.add(dx);
+   const dz=new THREE.Mesh(new THREE.BoxGeometry(3.2,.035,.18),dashMat);dz.position.set(k*18,.035,i*80+side*5.25);scene.add(dz);
+  }
+  for(const side of [-1,1]){
+   const x=i*80+side*16.1,z=(i%2?1:-1)*37;
+   const post=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,6,8),lampMat);post.position.set(x,3,z);scene.add(post);
+   const arm=new THREE.Mesh(new THREE.BoxGeometry(1.3,.12,.12),lampMat);arm.position.set(x-side*.55,5.8,z);scene.add(arm);
+   const bulb=new THREE.Mesh(new THREE.SphereGeometry(.28,8,8),lampGlow);bulb.position.set(x-side*1.1,5.65,z);scene.add(bulb);
+  }
+ }
  const obstacles=[];
  for(let gx=-3;gx<3;gx++)for(let gz=-3;gz<3;gz++){
   const bx=gx*80+40,bz=gz*80+40;
