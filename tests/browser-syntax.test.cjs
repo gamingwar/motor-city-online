@@ -7,7 +7,7 @@ const { spawnSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..");
 
 test("all browser scripts parse without syntax errors", async () => {
-  const files = ["cloud.js", "cloud-config.js", "game-engine.js", "modes.js"];
+  const files = ["cloud.js", "cloud-config.js", "game-engine.js", "modes.js", "workshop.js", "drag-art.js", "art.js", "durability.js"];
   for (const file of files) {
     const source = await readFile(path.join(root, file), "utf8");
     assert.doesNotThrow(() => new vm.Script(source, { filename: file }), file);
@@ -21,3 +21,4 @@ test("all browser scripts parse without syntax errors", async () => {
     assert.doesNotThrow(() => new vm.Script(match[1], { filename: "index-inline-" + i }), "inline game script");
   }
 });
+
