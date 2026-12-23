@@ -3,7 +3,7 @@
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   function dragAcceleration(o){
     const ratio=(o.gearRatio||0.9)/3.2, final=(o.finalDrive||3.73)/3.73;
-    const tire={street:1,sport:1.08,drag:1.18,slick:1.22}[o.tire]||1;
+    const tire=o.durability?.traction?1:({street:1,sport:1.08,drag:1.18,slick:1.22}[o.tire]||1);
     const balance=1-Math.abs((o.front??50)-(o.rear??50))/500;
     const heat=o.temp>225?Math.max(.65,1-(o.temp-225)/180):1;
     const power=(o.hp/350)*(clamp(o.condition,0,100)/100)*heat;
