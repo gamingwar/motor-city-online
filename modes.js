@@ -23,8 +23,8 @@
   }
   function ovalPoint(theta,lane=0){const rx=310+lane*31,ry=184+lane*20;return{x:480+Math.cos(theta)*rx,y:270+Math.sin(theta)*ry,angle:Math.atan2(Math.cos(theta)*ry,-Math.sin(theta)*rx)}}
   function obstacleSet(map){
-    const specs=map==="forest"?["deer","deer","log","rocks","deer","fallen","rocks","deer","log","fallen","deer","rocks"]:map==="city"?["taxi","ped","cone","ambulance","ped","barrier","taxi","ped","cone","ambulance","ped","barrier"]:["barrel","forklift","rocks","ramp","barrel","water","forklift","rocks","ramp","barrel","water","barrier"];
-    return specs.map((type,i)=>({type,theta:.28+i*TAU/specs.length+(rand()-.5)*.18,lane:(rand()-.5)*1.9,phase:rand()*TAU,hit:false,move:(type==="deer"||type==="taxi"||type==="ambulance"||type==="ped")?(rand()>.5?1:-1):0}));
+    const specs=map==="forest"?["deer","fox","log","rocks","rabbit","fallen","raccoon","deer","log","fox","rabbit","rocks"]:map==="city"?["taxi","ped","cone","ambulance","ped","barrier","taxi","ped","cone","ambulance","ped","barrier"]:["barrel","forklift","rocks","ramp","barrel","water","forklift","rocks","ramp","barrel","water","barrier"];
+    return specs.map((type,i)=>({type,theta:.28+i*TAU/specs.length+(rand()-.5)*.18,lane:(rand()-.5)*1.9,phase:rand()*TAU,hit:false,move:(["deer","fox","rabbit","raccoon","taxi","ambulance","ped"].includes(type))?(rand()>.5?1:-1):0}));
   }
   function drawBackground(ctx,map){
     const p=palette[map];ctx.clearRect(0,0,960,540);ctx.fillStyle=p.grass;ctx.fillRect(0,0,960,540);
@@ -50,7 +50,7 @@
   }
   function drawObstacle(ctx,o,pt,map){
     ctx.save();ctx.translate(pt.x,pt.y);ctx.rotate(pt.angle);
-    if(o.type==="deer"){ctx.fillStyle="#9c7951";ctx.beginPath();ctx.ellipse(0,0,13,7,0,0,TAU);ctx.fill();ctx.beginPath();ctx.arc(10,-3,5,0,TAU);ctx.fill();ctx.strokeStyle="#d2b28a";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(12,-6);ctx.lineTo(15,-13);ctx.lineTo(19,-15);ctx.moveTo(13,-7);ctx.lineTo(9,-14);ctx.stroke();ctx.strokeStyle="#493a2d";ctx.beginPath();ctx.moveTo(-7,5);ctx.lineTo(-9,12);ctx.moveTo(5,5);ctx.lineTo(7,12);ctx.stroke()}
+    if(["deer","fox","rabbit","raccoon"].includes(o.type)){const animal={deer:{body:"#9c7951",head:"#9c7951",size:1},fox:{body:"#b86d39",head:"#c17b45",size:.88},rabbit:{body:"#b8b2a3",head:"#c7c0b2",size:.62},raccoon:{body:"#777d7c",head:"#818887",size:.72}}[o.type];ctx.scale(animal.size,animal.size);ctx.fillStyle=animal.body;ctx.beginPath();ctx.ellipse(0,0,13,7,0,0,TAU);ctx.fill();ctx.fillStyle=animal.head;ctx.beginPath();ctx.arc(10,-3,5,0,TAU);ctx.fill();if(o.type==="deer"){ctx.strokeStyle="#d2b28a";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(12,-6);ctx.lineTo(15,-13);ctx.lineTo(19,-15);ctx.moveTo(13,-7);ctx.lineTo(9,-14);ctx.stroke()}else if(o.type==="rabbit"){ctx.fillStyle="#c7c0b2";ctx.beginPath();ctx.ellipse(8,-11,2.2,7,-.2,0,TAU);ctx.ellipse(13,-11,2.2,7,.2,0,TAU);ctx.fill()}else if(o.type==="fox"){ctx.fillStyle="#e4d0a9";ctx.beginPath();ctx.moveTo(12,-3);ctx.lineTo(23,0);ctx.lineTo(12,2);ctx.fill();ctx.beginPath();ctx.ellipse(-15,1,9,3,-.4,0,TAU);ctx.fill()}else{ctx.fillStyle="#202a2d";ctx.fillRect(8,-5,7,3)}ctx.strokeStyle="#493a2d";ctx.beginPath();ctx.moveTo(-7,5);ctx.lineTo(-9,12);ctx.moveTo(5,5);ctx.lineTo(7,12);ctx.stroke()}
     else if(o.type==="taxi"||o.type==="ambulance"){ctx.fillStyle=o.type==="taxi"?"#e4b94d":"#e8e9e3";ctx.fillRect(-16,-9,32,18);ctx.fillStyle="#16252b";ctx.fillRect(-6,-7,13,14);ctx.fillStyle=o.type==="taxi"?"#20272b":"#d94d45";ctx.fillRect(-4,-12,9,4);if(o.type==="ambulance"){ctx.fillStyle="#d94d45";ctx.fillRect(-2,-1,4,9);ctx.fillRect(-5,2,10,3)}}
     else if(o.type==="ped"){ctx.fillStyle="#e2c39c";ctx.beginPath();ctx.arc(0,-5,4,0,TAU);ctx.fill();ctx.strokeStyle="#e5d7c4";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,-1);ctx.lineTo(0,8);ctx.moveTo(0,2);ctx.lineTo(-6,6);ctx.moveTo(0,2);ctx.lineTo(6,6);ctx.stroke()}
     else if(o.type==="cone"){ctx.fillStyle="#f27a38";ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(8,9);ctx.lineTo(-8,9);ctx.fill();ctx.fillStyle="#fff";ctx.fillRect(-5,2,10,3)}
@@ -74,7 +74,7 @@
     if(circuit.done){ctx.fillStyle="#f0bd58";ctx.font="bold 34px system-ui";ctx.fillText(circuit.won?"CHECKERED FLAG":"RACE FINISHED",320,258);ctx.font="15px system-ui";ctx.fillText("Obstacles hit: "+circuit.hits+" · "+Math.round(circuit.miles*1000)/1000+" miles logged",345,286)}
   }
   function startCircuit(){
-    const map=$("trackMap")?.value||"city";seed=7419+map.length*127;
+    const map=$("trackMap")?.value||"city";seed=(Date.now()^Math.floor(Math.random()*4294967295))>>>0;
     circuit={map,theta:Math.PI/2,lane:0,laps:0,speed:0,done:false,won:false,time:0,damage:0,hits:0,miles:0,milesPending:0,obstacles:obstacleSet(map),bots:[{theta:Math.PI/2-.16,lane:-.35,speed:91},{theta:Math.PI/2-.34,lane:.3,speed:96},{theta:Math.PI/2-.5,lane:.65,speed:88}]};
     $("circuitStatus").textContent=palette[map].name+" · three laps · avoid traffic, wildlife and track hazards.";
   }
