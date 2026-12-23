@@ -7,9 +7,9 @@ const keys=new Set();
 if(mount){
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x18242a);scene.fog=new THREE.Fog(0x18242a,90,360);
  const camera=new THREE.PerspectiveCamera(62,1,.1,650);
- const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;mount.append(renderer.domElement);renderer.domElement.style.width="100%";renderer.domElement.style.height="100%";renderer.domElement.style.display="block";
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;mount.append(renderer.domElement);renderer.domElement.style.width="100%";renderer.domElement.style.height="100%";renderer.domElement.style.display="block";
  scene.add(new THREE.HemisphereLight(0xc7d9e2,0x263027,2));
- const sun=new THREE.DirectionalLight(0xffe2b4,2.5);sun.position.set(-80,130,65);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+ const sun=new THREE.DirectionalLight(0xffe2b4,2.5);sun.position.set(-80,130,65);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(620,620),new THREE.MeshStandardMaterial({color:0x34473b,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
  const roadMat=new THREE.MeshStandardMaterial({color:0x30383d,roughness:.95}),lineMat=new THREE.MeshStandardMaterial({color:0xd6c89a}),buildingMats=[0x4c565b,0x62676a,0x3c4b53,0x756f65,0x515b61].map(color=>new THREE.MeshStandardMaterial({color,roughness:.92}));
  const boxGeo=new THREE.BoxGeometry(1,1,1),laneGeo=new THREE.BoxGeometry(1,.025,1);
@@ -27,14 +27,26 @@ if(mount){
    const mesh=new THREE.Mesh(boxGeo,buildingMats[Math.abs(gx*3+gz*5+sx+sz)%buildingMats.length]);mesh.scale.set(width,height,depth);mesh.position.set(x,height/2,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);obstacles.push({x,z,rx:width/2+2,rz:depth/2+2});
   }
  }
- const car=new THREE.Group();scene.add(car);
- const body=new THREE.Mesh(new THREE.BoxGeometry(2.15,.68,4.2),new THREE.MeshStandardMaterial({color:0xd5a34d,metalness:.35,roughness:.35}));body.position.y=.78;body.castShadow=true;car.add(body);
- const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.7,.72,1.9),new THREE.MeshStandardMaterial({color:0x29414c,metalness:.3,roughness:.2}));cabin.position.set(0,1.42,-.15);cabin.castShadow=true;car.add(cabin);
- const wheelMat=new THREE.MeshStandardMaterial({color:0x101315,roughness:.8}),wheelGeo=new THREE.CylinderGeometry(.42,.42,.28,16);
- for(const x of [-1.08,1.08])for(const z of [-1.35,1.35]){const w=new THREE.Mesh(wheelGeo,wheelMat);w.rotation.z=Math.PI/2;w.position.set(x,.43,z);w.castShadow=true;car.add(w)}
- const lampMat=new THREE.MeshStandardMaterial({color:0xffe6a4,emissive:0x77551d,emissiveIntensity:1.2});
- for(const x of [-.72,.72]){const l=new THREE.Mesh(new THREE.BoxGeometry(.38,.16,.06),lampMat);l.position.set(x,.88,2.12);car.add(l)}
- const opponentCar=new THREE.Group();const opponentBody=new THREE.Mesh(new THREE.BoxGeometry(2.15,.68,4.2),new THREE.MeshStandardMaterial({color:0x9b4440,metalness:.25,roughness:.4}));opponentBody.position.y=.78;opponentCar.add(opponentBody);const opponentCabin=new THREE.Mesh(new THREE.BoxGeometry(1.7,.72,1.9),new THREE.MeshStandardMaterial({color:0x293a42,roughness:.25}));opponentCabin.position.set(0,1.42,-.15);opponentCar.add(opponentCabin);opponentCar.visible=false;scene.add(opponentCar);
+ function buildStreetCar(color,accent){
+  const g=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color,metalness:.62,roughness:.27}),glass=new THREE.MeshStandardMaterial({color:0x19313d,metalness:.45,roughness:.16}),dark=new THREE.MeshStandardMaterial({color:0x11171b,roughness:.75}),trim=new THREE.MeshStandardMaterial({color:accent,metalness:.72,roughness:.25,emissive:accent,emissiveIntensity:.16});
+  const add=(geo,mat,pos)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);m.castShadow=true;g.add(m);return m};
+  add(new THREE.BoxGeometry(2.12,.55,4.25),paint,[0,.78,0]);
+  add(new THREE.BoxGeometry(1.72,.62,1.95),glass,[0,1.34,-.12]);
+  add(new THREE.BoxGeometry(1.9,.12,1.1),paint,[0,1.1,1.48]);
+  add(new THREE.BoxGeometry(1.85,.1,.85),paint,[0,1.08,-1.55]);
+  add(new THREE.BoxGeometry(2.28,.1,.22),trim,[0,.56,1.95]);
+  add(new THREE.BoxGeometry(2.28,.12,.2),dark,[0,.62,-2.05]);
+  add(new THREE.BoxGeometry(1.92,.12,.13),trim,[0,1.34,.05]);
+  const wheelMat=new THREE.MeshStandardMaterial({color:0x090d10,roughness:.82}),rimMat=new THREE.MeshStandardMaterial({color:0xb8c3c7,metalness:.9,roughness:.22});
+  const wheelGeo=new THREE.CylinderGeometry(.43,.43,.3,20),rimGeo=new THREE.CylinderGeometry(.23,.23,.315,12);
+  for(const x of [-1.08,1.08])for(const z of [-1.38,1.38]){const w=add(wheelGeo,wheelMat,[x,.43,z]);w.rotation.z=Math.PI/2;const rim=add(rimGeo,rimMat,[x*1.006,.43,z]);rim.rotation.z=Math.PI/2}
+  const lampMat=new THREE.MeshStandardMaterial({color:0xfff0c5,emissive:0x9a7135,emissiveIntensity:1.7});
+  for(const x of [-.72,.72]){add(new THREE.BoxGeometry(.38,.14,.07),lampMat,[x,.86,2.14]);add(new THREE.BoxGeometry(.3,.12,.06),trim,[x,.78,-2.14])}
+  const glow=new THREE.Mesh(new THREE.PlaneGeometry(2.3,4.4),new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.16,side:THREE.DoubleSide}));glow.rotation.x=-Math.PI/2;glow.position.y=.18;g.add(glow);
+  return g;
+ }
+ const car=buildStreetCar(0x31b6c7,0x45d9e5);scene.add(car);
+ const opponentCar=buildStreetCar(0xa84740,0xf2b35c);opponentCar.visible=false;scene.add(opponentCar);
  const markers=[];const markerMat=new THREE.MeshStandardMaterial({color:0xe5b85c,emissive:0x6b4212,emissiveIntensity:.8});
  const markerPositions=[[0,160],[160,160],[160,-160],[-160,-160],[-160,160]];
  for(const [x,z] of markerPositions){const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.35,8,24),markerMat);ring.position.set(x,3,z);scene.add(ring);markers.push({x,z,mesh:ring,hit:false})}
