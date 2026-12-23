@@ -113,7 +113,7 @@ if(mount){
    const behind=new THREE.Vector3(Math.sin(yaw)*-10,6,Math.cos(yaw)*-10);const desired=new THREE.Vector3(x,0,z).add(behind);camera.position.lerp(desired,.09);camera.lookAt(x,1,z);
    for(const b of barnMarkers){b.mesh.rotation.y+=dt*1.1;if(!b.pending&&(!b.retryAt||performance.now()>b.retryAt)&&Math.hypot(x-b.mesh.position.x,z-b.mesh.position.z)<9){const cloud=window.MotorCityCloud;if(!cloud?.getSession()){if(!b.spotted){status.textContent="Barn find spotted in "+b.district+" — sign in to claim it.";b.spotted=true}}else{b.pending=true;status.textContent="Found "+b.model+" in "+b.district+" · claiming vehicle...";cloud.api("rpc/discover_barn_find","POST",{p_spawn_id:b.id}).then(()=>{b.mesh.visible=false;status.textContent=b.model+" discovered! It is now in your online garage.";window.dispatchEvent(new CustomEvent("mco:online-refresh"))}).catch(e=>{b.pending=false;b.retryAt=performance.now()+5000;status.textContent=e.message||"Barn find claim failed."})}}}if(cityChannel&&now-lastBroadcast>1000){lastBroadcast=now;cityChannel.send({type:"broadcast",event:"position",payload:{user_id:localUserId,x,z,yaw,speed}}).catch(()=>{})}if(realtimeClient&&now-lastAuthRefresh>300000){lastAuthRefresh=now;window.MotorCityCloud?.getAccessToken().then(t=>realtimeClient?.realtime.setAuth(t)).catch(()=>{})}for(const r of remoteCars.values()){r.group.position.lerp(r.target,.22);r.group.rotation.y+=(r.yaw-r.group.rotation.y)*.22}speedLabel.textContent=Math.round(Math.abs(speed))+" MPH";
    renderer.render(scene,camera);
-  }else if(wasActive){wasActive=false;disconnectMultiplayer()}
+  }else if(wasActive){wasActive=false;disconnectMultiplayer();if(raceActive)reset()}
  }
  camera.position.set(0,8,-12);camera.lookAt(0,0,0);requestAnimationFrame(frame);
 }
