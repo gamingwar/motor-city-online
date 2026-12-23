@@ -41,3 +41,14 @@ test("all external game art and UI assets are loaded without external image depe
   assert.ok(art.includes("FRONT VIEW") && art.includes("REAR VIEW") && art.includes("SIDE PROFILE"));
   assert.ok(!/https?:\/\//.test(theme));
 });
+
+test("global stat leaderboard exposes safe owner and vehicle summary fields", () => {
+  const sql = read("supabase/migrations/033_vehicle_stat_leaderboards.sql");
+  const cloud = read("cloud.js");
+  assert.ok(sql.includes("security_invoker=true"));
+  assert.ok(sql.includes("current_owner_id"));
+  assert.ok(sql.includes("vehicle_stats_leaderboard"));
+  assert.ok(sql.includes("grant select on public.vehicle_stats_leaderboard to authenticated"));
+  for (const id of ["leaderboardMileage", "leaderboardWins", "leaderboardET"]) assert.ok(cloud.includes(id));
+  assert.ok(cloud.includes("vehicle_stats_leaderboard?select="));
+});
