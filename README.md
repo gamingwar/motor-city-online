@@ -43,7 +43,7 @@ Development and early testing must remain at **$0**. Use local development, GitH
 
 - Static browser app: index.html, theme.css, art.js, cloud.js, game-engine.js, modes.js, drive3d.mjs, durability.js.
 - Database bootstrap and changes: supabase/migrations/.
-- Tests: node --check cloud.js && node --check art.js && node --check modes.js && node --check game-engine.js && node --check drive3d.mjs && node scripts/check-browser-syntax.cjs && node --test tests/*.test.cjs (no package installation required).
+- Tests: node --check cloud.js && node --check art.js && node --check modes.js && node --check game-engine.js && node --check durability.js && node --check drive3d.mjs && node scripts/check-browser-syntax.cjs && node --test tests/*.test.cjs (no package installation required).
 - GitHub Actions runs the automated tests on pushes and pull requests.
 
 Never commit service-role/secret keys, passwords or private credentials.
