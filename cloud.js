@@ -18,7 +18,7 @@ async function load(){await api("rpc/initialize_motor_city_player","POST",{});co
 const [p,w,v,g,cm,catalog,parts,listings,crews]=await Promise.all([
 api("profiles?id=eq."+uid+"&select=username,display_name"),api("player_wallets?player_id=eq."+uid+"&select=cash,reputation"),
 api("player_vehicles?owner_id=eq."+uid+"&select=id,nickname,condition_percent,catalog_vehicle:vehicle_catalog(model,model_year,horsepower)"),
-api("garages?owner_id=eq."+uid+"&select=capacity"),api("crew_members?user_id=eq."+uid+"&select=role,crew:crews(name,tag)"),
+api("garages?owner_id=eq."+uid+"&select=capacity"),api("crew_members?user_id=eq."+uid+"&select=crew_id,role,crew:crews(name,tag)"),
 api("vehicle_catalog?select=id,model,model_year,dealer_price,horsepower&order=dealer_price.asc"),
 api("parts_catalog?select=id,name,price,rarity&active=eq.true&order=price.asc"),
 api("marketplace_listings?status=eq.active&select=id,listing_type,asking_price,part_id&order=created_at.desc&limit=20"),
