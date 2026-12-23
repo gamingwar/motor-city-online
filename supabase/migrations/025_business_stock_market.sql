@@ -26,7 +26,7 @@ begin
  if p_quantity not between 1 and 100 then raise exception 'Stock quantity must be between 1 and 100';end if;
  select * into p from public.parts_catalog where id=p_part_id and active;
  if not found then raise exception 'Part unavailable';end if;
- if p_sale_price<floor(p.price*0.5) or p_sale_price>p.price*5 then raise exception 'Set a sale price between 50% and 500% of the NPC price';end if;
+ if p_sale_price<floor(p.price*0.5) or p_sale_price>p.price*5 then raise exception 'Set a sale price between half and five times the NPC price';end if;
  cost:=floor(p.price*0.65)*p_quantity;
  update public.player_wallets set cash=cash-cost,updated_at=now() where player_id=uid and cash>=cost;
  if not found then raise exception 'Insufficient cash to purchase business stock';end if;
