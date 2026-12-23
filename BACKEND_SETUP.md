@@ -31,7 +31,7 @@ The privileged SECURITY DEFINER transaction functions live in the non-exposed pr
 - The playable drag, circuit and derby modes run locally in the browser.
 - Local race payouts and the local garage save are not yet submitted as trusted server-side race results.
 - The online wallet, vehicles, parts, crews, business and marketplace operations are persistent.
-- Shared city presence, real-time multiplayer racing, authoritative race simulation, auction escrow, employee wage/job loops and full business operations are not yet implemented.
+- The 3D city uses authenticated private Realtime channels for presence and 1 Hz position broadcasts. Physics are still client-side, so this is not cheat-proof authoritative racing.\n- Live head-to-head race sessions, automatic auction settlement, employee wage/job loops and full business service operations remain in development.
 - No game server or Cloudflare Worker is deployed.
 
 ## Database migrations
