@@ -14,7 +14,7 @@ grant all on public.barn_find_spawns to service_role;
 insert into public.vehicle_catalog(make,model,model_year,vehicle_class,rarity,dealer_price,horsepower,curb_weight,zero_to_sixty) values
 ('Motor City','Rustbucket Coupe',1964,'classic','rare',80000,225,3800,7.80),('Motor City','Turbo Rally Classic',1987,'rally','epic',125000,380,3100,5.20),('Motor City','Rare Roadster',1972,'classic','legendary',250000,500,2900,4.10) on conflict do nothing;
 insert into public.barn_find_spawns(vehicle_id,district,rarity,x,z) select id,'East Industrial','rare',-160,120 from public.vehicle_catalog where make='Motor City' and model='Rustbucket Coupe' and model_year=1964 on conflict(vehicle_id) do nothing;
-insert into public.barn_find_spawns(vehicle_id,district,rarity,x,z) select id,'Riverfront','epic',160,-160 from public.vehicle_catalog where make='Motor City' and model='Turbo Rally Classic' and model_year=1987 on conflict(vehicle_id) do nothing;
+insert into public.barn_find_spawns(vehicle_id,district,rarity,x,z) select id,'Riverfront','epic',120,-160 from public.vehicle_catalog where make='Motor City' and model='Turbo Rally Classic' and model_year=1987 on conflict(vehicle_id) do nothing;
 insert into public.barn_find_spawns(vehicle_id,district,rarity,x,z) select id,'Old Town','legendary',0,240 from public.vehicle_catalog where make='Motor City' and model='Rare Roadster' and model_year=1972 on conflict(vehicle_id) do nothing;
 create or replace function private.discover_barn_find(p_spawn_id uuid) returns uuid language plpgsql security definer set search_path='' as $$
 declare uid uuid:=auth.uid();sp public.barn_find_spawns;car_id uuid;discovery_id uuid;cap integer;owned_count integer;
