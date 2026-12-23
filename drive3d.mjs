@@ -38,8 +38,9 @@ if(mount){
  const markers=[];const markerMat=new THREE.MeshStandardMaterial({color:0xe5b85c,emissive:0x6b4212,emissiveIntensity:.8});
  const markerPositions=[[0,160],[160,160],[160,-160],[-160,-160],[-160,160]];
  for(const [x,z] of markerPositions){const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.35,8,24),markerMat);ring.position.set(x,3,z);scene.add(ring);markers.push({x,z,mesh:ring,hit:false})}
- const barnMarkers=[];let barnLoading=false,barnReady=false;
+ const barnMarkers=[];let barnLoading=false,barnReady=false,barnRetryAt=0;
  async function loadBarnSpawns(){
+  if(Date.now()<barnRetryAt)return;
   const cloud=window.MotorCityCloud,session=cloud?.getSession();if(!session||barnLoading)return;
   barnLoading=true;
   try{
@@ -57,18 +58,18 @@ if(mount){
     barnMarkers.push({id:s.id,model:s.vehicle?.model||"abandoned vehicle",district:s.district,mesh:ring,pending:false});
    });
    barnReady=true;
-  }catch(e){status.textContent="Sign in to locate and claim persistent barn finds."}
+  }catch(e){barnRetryAt=Date.now()+10000;status.textContent="Sign in to locate and claim persistent barn finds."}
   finally{barnLoading=false}
  }
  document.addEventListener("mco:online-ready",loadBarnSpawns);
 
  
- const remoteCars=new Map();let realtimeClient=null,cityChannel=null,localUserId=null,connecting=false,wasActive=false,lastBroadcast=0,lastAuthRefresh=0;
+ const remoteCars=new Map();let realtimeClient=null,cityChannel=null,localUserId=null,connecting=false,wasActive=false,lastBroadcast=0,lastAuthRefresh=0,realtimeRetryAt=0;
  function remoteColor(id){let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))|0;return [0x6c9fb0,0x9a7eaf,0xb46f55,0x8eaa75,0xc7a75c][Math.abs(h)%5]}
  function getRemote(id){if(remoteCars.has(id))return remoteCars.get(id);const group=new THREE.Group();const mat=new THREE.MeshStandardMaterial({color:remoteColor(id),metalness:.25,roughness:.45});const b=new THREE.Mesh(new THREE.BoxGeometry(2.1,.7,4.1),mat);b.position.y=.8;group.add(b);const cab=new THREE.Mesh(new THREE.BoxGeometry(1.65,.7,1.8),new THREE.MeshStandardMaterial({color:0x2c424b,roughness:.25}));cab.position.set(0,1.4,-.2);group.add(cab);group.visible=false;scene.add(group);const r={group,target:new THREE.Vector3(),yaw:0,lastSeen:Date.now()};remoteCars.set(id,r);return r}
  function syncPresence(state){const present=new Set();for(const [id,entries] of Object.entries(state||{})){if(id===localUserId)continue;present.add(id);const p=entries?.[0]||{};const r=getRemote(id);if(Number.isFinite(p.x)&&Number.isFinite(p.z)){r.target.set(p.x,0,p.z);r.yaw=Number(p.yaw)||0;r.group.visible=true;r.lastSeen=Date.now()}}for(const [id,r] of remoteCars){if(!present.has(id)){scene.remove(r.group);remoteCars.delete(id)}}}
  function receivePosition(p){if(!p||p.user_id===localUserId||!Number.isFinite(p.x)||!Number.isFinite(p.z))return;const r=getRemote(p.user_id);r.target.set(p.x,0,p.z);r.yaw=Number(p.yaw)||0;r.group.visible=true;r.lastSeen=Date.now()}
- async function connectMultiplayer(){if(connecting||cityChannel)return;const cloud=window.MotorCityCloud,session=cloud?.getSession();if(!session)return;connecting=true;
+ async function connectMultiplayer(){if(connecting||cityChannel||Date.now()<realtimeRetryAt)return;const cloud=window.MotorCityCloud,session=cloud?.getSession();if(!session)return;connecting=true;
   try{const mod=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm");const cfg=window.MOTOR_CITY_CONFIG||{};realtimeClient=mod.createClient(cfg.supabaseUrl,cfg.publicKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});await realtimeClient.realtime.setAuth(await cloud.getAccessToken());
    const cities=await cloud.api("city_instances?status=eq.online&select=id&order=created_at.asc&limit=1");if(!cities.length)throw Error("No active city instance");if(!realtimeClient||!document.getElementById("drive3d")?.classList.contains("active")||cloud.getSession()?.user.id!==session.user.id){realtimeClient=null;return}localUserId=session.user.id;
    const channel=realtimeClient.channel("city:"+cities[0].id+":live",{config:{private:true,presence:{key:localUserId},broadcast:{ack:false,self:false}}});cityChannel=channel;
@@ -76,12 +77,12 @@ if(mount){
    channel.on("presence",{event:"join"},()=>syncPresence(channel.presenceState()));
    channel.on("presence",{event:"leave"},()=>syncPresence(channel.presenceState()));
    channel.on("broadcast",{event:"position"},({payload})=>receivePosition(payload));
-   channel.subscribe(async state=>{if(state==="SUBSCRIBED"&&cityChannel===channel){await channel.track({username:session.user.user_metadata?.display_name||"Driver"});status.textContent="Online city connected · other drivers appear in the streets."}else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"){status.textContent="Online city connection unavailable · local driving still works.";if(cityChannel===channel)cityChannel=null;realtimeClient?.removeChannel(channel).catch(()=>{})}});
-  }catch(e){status.textContent="Online city unavailable · "+(e.message||"local driving remains available");if(cityChannel){try{await realtimeClient?.removeChannel(cityChannel)}catch{}}cityChannel=null;realtimeClient=null;localUserId=null}
+   channel.subscribe(async state=>{if(state==="SUBSCRIBED"&&cityChannel===channel){await channel.track({username:session.user.user_metadata?.display_name||"Driver"});status.textContent="Online city connected · other drivers appear in the streets."}else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"){status.textContent="Online city connection unavailable · local driving still works.";realtimeRetryAt=Date.now()+10000;if(cityChannel===channel)cityChannel=null;realtimeClient?.removeChannel(channel).catch(()=>{})}});
+  }catch(e){realtimeRetryAt=Date.now()+10000;status.textContent="Online city unavailable · "+(e.message||"local driving remains available");if(cityChannel){try{await realtimeClient?.removeChannel(cityChannel)}catch{}}cityChannel=null;realtimeClient=null;localUserId=null}
   finally{connecting=false}
  }
  async function disconnectMultiplayer(){const ch=cityChannel,client=realtimeClient;cityChannel=null;realtimeClient=null;localUserId=null;if(ch&&client){try{await client.removeChannel(ch)}catch{}}for(const r of remoteCars.values())scene.remove(r.group);remoteCars.clear()}
- document.addEventListener("mco:online-ready",()=>{if(document.getElementById("drive3d")?.classList.contains("active"))connectMultiplayer()});
+ document.addEventListener("mco:online-ready",()=>{barnRetryAt=0;realtimeRetryAt=0;if(document.getElementById("drive3d")?.classList.contains("active")){loadBarnSpawns();connectMultiplayer()}});
  document.addEventListener("mco:offline",disconnectMultiplayer);
  window.addEventListener("pagehide",disconnectMultiplayer);
 
@@ -94,8 +95,8 @@ if(mount){
  document.addEventListener("keydown",e=>{if(!document.getElementById("drive3d")?.classList.contains("active"))return;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();keys.add(e.code)});
  document.addEventListener("keyup",e=>keys.delete(e.code));
  function frame(now){requestAnimationFrame(frame);const dt=Math.min(.04,(now-last)/1000||.016);last=now;const active=document.getElementById("drive3d")?.classList.contains("active");
-  if(active){wasActive=true;if(window.MotorCityCloud?.getSession()&&!cityChannel&&!connecting)connectMultiplayer();
-   if(!barnReady&&window.MotorCityCloud?.getSession())loadBarnSpawns();
+  if(active){wasActive=true;if(window.MotorCityCloud?.getSession()&&!cityChannel&&!connecting&&Date.now()>realtimeRetryAt)connectMultiplayer();
+   if(!barnReady&&window.MotorCityCloud?.getSession()&&Date.now()>barnRetryAt)loadBarnSpawns();
    const forward=keys.has("KeyW")||keys.has("ArrowUp"),reverse=keys.has("KeyS")||keys.has("ArrowDown"),left=keys.has("KeyA")||keys.has("ArrowLeft"),right=keys.has("KeyD")||keys.has("ArrowRight");
    speed=Math.max(-18,Math.min(82,speed+(forward?31:reverse?-48:-7)*dt));yaw+=((right?1:0)-(left?1:0))*dt*(.25+Math.abs(speed)*.018)*Math.sign(speed||1);
    const nx=x+Math.sin(yaw)*speed*dt,nz=z+Math.cos(yaw)*speed*dt;
