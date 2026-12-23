@@ -24,14 +24,14 @@ The account panel supports email sign-up/sign-in and initializes:
 
 All public-schema tables have RLS enabled. Owner-specific rows are scoped by auth.uid(). Direct client writes to wallet, inventory, vehicles, builds, marketplace and business records are blocked; controlled RPC functions perform purchases and ownership changes after checking the authenticated player and available funds. RPC execute permissions are revoked from anon and public, and granted only to authenticated.
 
-The privileged SECURITY DEFINER transaction functions live in the non-exposed private schema. Public API wrappers are SECURITY INVOKER; execute permission is revoked from anon/public and granted to authenticated. The private functions check auth.uid(), use an empty search path, and validate ownership, garage capacity and transaction values. Review migrations 003 through 012.
+The privileged SECURITY DEFINER transaction functions live in the non-exposed private schema. Public API wrappers are SECURITY INVOKER; execute permission is revoked from anon/public and granted to authenticated. The private functions check auth.uid(), use an empty search path, and validate ownership, garage capacity and transaction values. Review migrations 003 through 013.
 
 ## Current limitations
 
 - The playable drag, circuit and derby modes run locally in the browser.
 - Local race payouts and the local garage save are not yet submitted as trusted server-side race results.
-- The online wallet, vehicles, parts, crews, business and marketplace operations are persistent.
-- The 3D city uses authenticated private Realtime channels for presence and 1 Hz position broadcasts. Physics are still client-side, so this is not cheat-proof authoritative racing.\n- Live head-to-head race sessions, automatic auction settlement, employee wage/job loops and full business service operations remain in development.
+- The online wallet, vehicles, parts, crews, business, marketplace, auctions, barn finds and crew resources are persistent.
+- The 3D city uses authenticated private Realtime channels for presence and 1 Hz position broadcasts. Physics are still client-side, so this is not cheat-proof authoritative racing. The game always requests private channels; the project-level public-channel setting was not changed.\n- Live head-to-head race sessions, automatic auction settlement, employee wage/job loops and full business service operations remain in development.
 - No game server or Cloudflare Worker is deployed.
 
 ## Database migrations
