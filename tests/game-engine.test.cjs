@@ -29,3 +29,13 @@ test("repair price and race payout are deterministic",()=>{
 test("opponent pace adjusts to car power",()=>{
  assert.ok(engine.opponentET(350,500,.5)<engine.opponentET(350,350,.5));
 });
+
+test("engine settings change drag power and shift window",()=>{
+ const base={hp:350,condition:100,temp:90,gearRatio:3.2,finalDrive:3.73,tire:"street",front:50,rear:50,launchQuality:1,weight:3400,tune:{boost:0,timing:0,fuelMap:0}};
+ const stock=engine.dragAcceleration(base);
+ assert.ok(engine.dragAcceleration({...base,tune:{boost:20,timing:0,fuelMap:0}})>stock);
+ assert.ok(engine.dragAcceleration({...base,tune:{boost:0,timing:15,fuelMap:0}})>stock);
+ assert.ok(engine.dragAcceleration({...base,tune:{boost:0,timing:0,fuelMap:8}})>stock);
+ assert.equal(engine.shiftQuality(7000,9000),"clean");
+ assert.equal(engine.shiftQuality(8000,9000),"miss");
+});
