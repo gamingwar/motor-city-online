@@ -34,8 +34,9 @@ if(mount){
  for(const x of [-1.08,1.08])for(const z of [-1.35,1.35]){const w=new THREE.Mesh(wheelGeo,wheelMat);w.rotation.z=Math.PI/2;w.position.set(x,.43,z);w.castShadow=true;car.add(w)}
  const lampMat=new THREE.MeshStandardMaterial({color:0xffe6a4,emissive:0x77551d,emissiveIntensity:1.2});
  for(const x of [-.72,.72]){const l=new THREE.Mesh(new THREE.BoxGeometry(.38,.16,.06),lampMat);l.position.set(x,.88,2.12);car.add(l)}
+ const opponentCar=new THREE.Group();const opponentBody=new THREE.Mesh(new THREE.BoxGeometry(2.15,.68,4.2),new THREE.MeshStandardMaterial({color:0x9b4440,metalness:.25,roughness:.4}));opponentBody.position.y=.78;opponentCar.add(opponentBody);const opponentCabin=new THREE.Mesh(new THREE.BoxGeometry(1.7,.72,1.9),new THREE.MeshStandardMaterial({color:0x293a42,roughness:.25}));opponentCabin.position.set(0,1.42,-.15);opponentCar.add(opponentCabin);opponentCar.visible=false;scene.add(opponentCar);
  const markers=[];const markerMat=new THREE.MeshStandardMaterial({color:0xe5b85c,emissive:0x6b4212,emissiveIntensity:.8});
- const markerPositions=[[-80,0],[80,-80],[160,80],[0,160],[-160,80],[-80,-160]];
+ const markerPositions=[[0,160],[160,160],[160,-160],[-160,-160],[-160,160]];
  for(const [x,z] of markerPositions){const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.35,8,24),markerMat);ring.position.set(x,3,z);scene.add(ring);markers.push({x,z,mesh:ring,hit:false})}
  const barnMarkers=[];let barnLoading=false,barnReady=false;
  async function loadBarnSpawns(){
@@ -84,11 +85,12 @@ if(mount){
  document.addEventListener("mco:offline",disconnectMultiplayer);
  window.addEventListener("pagehide",disconnectMultiplayer);
 
- let x=0,z=12,yaw=0,speed=0,checkpoint=0,score=0,finished=false,last=0;
+ let x=0,z=12,yaw=0,speed=0,checkpoint=0,score=0,finished=false,last=0,raceActive=false,raceStart=0,playerFinish=null,opponentFinish=null,opponentIndex=0,raceResult=false;
  function resize(){const w=Math.max(320,mount.clientWidth),h=Math.max(280,mount.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
  new ResizeObserver(resize).observe(mount);resize();
- function reset(){x=0;z=12;yaw=0;speed=0;checkpoint=0;score=0;finished=false;markers.forEach(m=>{m.hit=false;m.mesh.visible=true});status.textContent="Cruise the grid and drive through the glowing checkpoints."}
- document.getElementById("drive3dReset").addEventListener("click",reset);reset();
+ function reset(){x=0;z=12;yaw=0;speed=0;checkpoint=0;score=0;finished=false;raceActive=false;raceStart=0;playerFinish=null;opponentFinish=null;opponentIndex=0;raceResult=false;opponentCar.visible=false;opponentCar.position.set(4,0,12);markers.forEach(m=>{m.hit=false;m.mesh.visible=true});document.getElementById("drive3dTime").textContent="--";document.getElementById("drive3dOpponent").textContent="Ready";status.textContent="Cruise the grid or start a 3D city sprint."}
+ function startSprint(){reset();raceActive=true;raceStart=performance.now();opponentCar.visible=true;markers.forEach((m,i)=>{m.mesh.visible=i===0});status.textContent="City sprint underway · hit the checkpoints in order and beat the rival."}
+ document.getElementById("drive3dReset").addEventListener("click",reset);document.getElementById("drive3dRace").addEventListener("click",startSprint);reset();
  document.addEventListener("keydown",e=>{if(!document.getElementById("drive3d")?.classList.contains("active"))return;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();keys.add(e.code)});
  document.addEventListener("keyup",e=>keys.delete(e.code));
  function frame(now){requestAnimationFrame(frame);const dt=Math.min(.04,(now-last)/1000||.016);last=now;const active=document.getElementById("drive3d")?.classList.contains("active");
@@ -101,7 +103,13 @@ if(mount){
    if(!blocked){x=nx;z=nz}else{speed*=-.28;status.textContent="Building contact · ease off and steer clear."}
    x=Math.max(-285,Math.min(285,x));z=Math.max(-285,Math.min(285,z));
    car.position.set(x,0,z);car.rotation.y=yaw;
-   for(const m of markers){m.mesh.rotation.y+=dt*.9;if(!m.hit&&Math.hypot(x-m.x,z-m.z)<8){m.hit=true;m.mesh.visible=false;checkpoint++;score+=100;if(checkpoint===markers.length&&!finished){finished=true;status.textContent="City route complete · $1,000 and 4 reputation earned.";window.dispatchEvent(new CustomEvent("mco:race-reward",{detail:{type:"city",cash:1000,rep:4}}))}else status.textContent="Checkpoint "+checkpoint+" / "+markers.length+" · keep cruising."}}
+   for(const m of markers)m.mesh.rotation.y+=dt*.9;
+   if(raceActive){
+    const next=markers[checkpoint];if(next&&!next.hit&&Math.hypot(x-next.x,z-next.z)<9){next.hit=true;next.mesh.visible=false;checkpoint++;if(checkpoint<markers.length)markers[checkpoint].mesh.visible=true;else{playerFinish=(now-raceStart)/1000;status.textContent="You finished in "+playerFinish.toFixed(2)+"s · waiting for rival."}}
+    if(opponentFinish===null){const target=markerPositions[opponentIndex];if(target){const dx=target[0]-opponentCar.position.x,dz=target[1]-opponentCar.position.z,dist=Math.hypot(dx,dz),step=30.5*dt;if(dist<=step+2){opponentCar.position.set(target[0],0,target[1]);opponentIndex++;if(opponentIndex>=markerPositions.length)opponentFinish=(now-raceStart)/1000}else{opponentCar.position.x+=dx/dist*step;opponentCar.position.z+=dz/dist*step;opponentCar.rotation.y=Math.atan2(dx,dz)}}}
+    document.getElementById("drive3dTime").textContent=(playerFinish??((now-raceStart)/1000)).toFixed(2)+"s";document.getElementById("drive3dOpponent").textContent=opponentFinish===null?"Rival racing":opponentFinish.toFixed(2)+"s";
+    if(playerFinish!==null&&opponentFinish!==null&&!raceResult){raceResult=true;const won=playerFinish<opponentFinish;status.textContent=won?"CITY SPRINT WON · "+playerFinish.toFixed(2)+"s vs "+opponentFinish.toFixed(2)+"s.":"CITY SPRINT LOST · "+playerFinish.toFixed(2)+"s vs "+opponentFinish.toFixed(2)+"s.";if(won)window.dispatchEvent(new CustomEvent("mco:race-reward",{detail:{type:"city",cash:2000,rep:5}}))}
+   }else{for(const m of markers){if(!m.hit&&Math.hypot(x-m.x,z-m.z)<8){m.hit=true;m.mesh.visible=false;checkpoint++;score+=100;if(checkpoint===markers.length&&!finished){finished=true;status.textContent="City route complete · $1,000 and 4 reputation earned.";window.dispatchEvent(new CustomEvent("mco:race-reward",{detail:{type:"city",cash:1000,rep:4}}))}else status.textContent="Checkpoint "+checkpoint+" / "+markers.length+" · keep cruising."}}}
    const behind=new THREE.Vector3(Math.sin(yaw)*-10,6,Math.cos(yaw)*-10);const desired=new THREE.Vector3(x,0,z).add(behind);camera.position.lerp(desired,.09);camera.lookAt(x,1,z);
    for(const b of barnMarkers){b.mesh.rotation.y+=dt*1.1;if(!b.pending&&(!b.retryAt||performance.now()>b.retryAt)&&Math.hypot(x-b.mesh.position.x,z-b.mesh.position.z)<9){const cloud=window.MotorCityCloud;if(!cloud?.getSession()){if(!b.spotted){status.textContent="Barn find spotted in "+b.district+" — sign in to claim it.";b.spotted=true}}else{b.pending=true;status.textContent="Found "+b.model+" in "+b.district+" · claiming vehicle...";cloud.api("rpc/discover_barn_find","POST",{p_spawn_id:b.id}).then(()=>{b.mesh.visible=false;status.textContent=b.model+" discovered! It is now in your online garage.";window.dispatchEvent(new CustomEvent("mco:online-refresh"))}).catch(e=>{b.pending=false;b.retryAt=performance.now()+5000;status.textContent=e.message||"Barn find claim failed."})}}}if(cityChannel&&now-lastBroadcast>1000){lastBroadcast=now;cityChannel.send({type:"broadcast",event:"position",payload:{user_id:localUserId,x,z,yaw,speed}}).catch(()=>{})}if(realtimeClient&&now-lastAuthRefresh>300000){lastAuthRefresh=now;window.MotorCityCloud?.getAccessToken().then(t=>realtimeClient?.realtime.setAuth(t)).catch(()=>{})}for(const r of remoteCars.values()){r.group.position.lerp(r.target,.22);r.group.rotation.y+=(r.yaw-r.group.rotation.y)*.22}speedLabel.textContent=Math.round(Math.abs(speed))+" MPH";
    renderer.render(scene,camera);
