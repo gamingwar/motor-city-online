@@ -61,3 +61,5 @@ dialog{box-shadow:0 30px 90px #000b}dialog::backdrop{background:#02070bc9;backdr
 .garage-grid #garageCars{grid-template-columns:1fr;gap:10px}.garage-grid #garageCars .car-card.selected{border-color:#e0b86d;background:#203039}
 .garage-grid #vehicleLedger{margin-top:12px}.garage-grid select#ledgerScope{margin:5px;padding:7px}
 @media(max-width:760px){.garage-grid{grid-template-columns:1fr}.garage-grid #garageCars{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.garage-tabs button{min-width:98px}}
+
+.pink-banner{background:linear-gradient(120deg,#40272e,#20353d);border:1px solid #875b64;border-radius:8px;padding:16px;margin:10px 0}.pink-banner b{font-size:23px;color:#f4c5a3}.pink-banner p{margin:6px 0;line-height:1.5}.pink-card{display:grid;gap:9px;background:#111e25;border:1px solid #3c5863;border-radius:7px;padding:13px;margin:9px 0}.pink-card .pink-vs{font-size:15px;color:#e0e5e5}.pink-card label select{max-width:100%;margin:6px 0}.pink-card .pink-win{color:#84dc9d}.pink-card .pink-result{color:#e8c383}.pink-card .buttonrow{margin-top:3px}.pink-card small{font-size:12px}
