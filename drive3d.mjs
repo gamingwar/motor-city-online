@@ -71,7 +71,12 @@ if(mount){
   add(new THREE.BoxGeometry(.14,.07,.3),trim,[-.62,.48,-2.1]);add(new THREE.BoxGeometry(.14,.07,.3),trim,[.62,.48,-2.1]);
   const wheelMat=new THREE.MeshStandardMaterial({color:0x080d14,roughness:.96}),rimMat=new THREE.MeshStandardMaterial({color:0xe1e8e8,metalness:.28,roughness:.52});
   const wheelGeo=new THREE.CylinderGeometry(.43,.43,.3,20),rimGeo=new THREE.CylinderGeometry(.23,.23,.315,12);
-  for(const x of [-1.08,1.08])for(const z of [-1.38,1.38]){const w=add(wheelGeo,wheelMat,[x,.43,z]);w.rotation.z=Math.PI/2;const rim=add(rimGeo,rimMat,[x*1.006,.43,z]);rim.rotation.z=Math.PI/2}
+  for(const x of [-1.08,1.08])for(const z of [-1.38,1.38]){
+  const w=add(wheelGeo,wheelMat,[x,.43,z]);w.rotation.z=Math.PI/2;
+  const rim=add(rimGeo,rimMat,[x*1.006,.43,z]);rim.rotation.z=Math.PI/2;
+  const ring=add(new THREE.TorusGeometry(.31,.035,8,20),trim,[x*1.145,.43,z]);ring.rotation.y=Math.PI/2;
+  for(let s=0;s<5;s++){const a=s*Math.PI*2/5,spoke=add(new THREE.BoxGeometry(.035,.3,.07),rimMat,[x*1.15,.43+Math.cos(a)*.13,z+Math.sin(a)*.13]);spoke.rotation.x=a}
+ }
   const lampMat=new THREE.MeshStandardMaterial({color:0xfff0c5,emissive:0x9a7135,emissiveIntensity:1.7});
   for(const x of [-.72,.72]){add(new THREE.BoxGeometry(.38,.14,.07),lampMat,[x,.86,2.14]);add(new THREE.BoxGeometry(.3,.12,.06),trim,[x,.78,-2.14])}
   if(styleId==="chevelle"){
@@ -89,6 +94,21 @@ if(mount){
    add(new THREE.BoxGeometry(1.25,.12,.52),dark,[0,1.15,1.2]);
    add(new THREE.BoxGeometry(1.9,.045,.12),trim,[0,.92,-.72]);
    add(new THREE.BoxGeometry(1.9,.045,.12),trim,[0,.92,.2]);
+  }
+  if(["skyline","wrx","muscle"].includes(styleId)){
+   add(new THREE.BoxGeometry(2.12,.12,.22),dark,[0,1.52,-1.92]);
+   add(new THREE.BoxGeometry(.16,.34,.18),trim,[-.76,1.36,-1.91]);
+   add(new THREE.BoxGeometry(.16,.34,.18),trim,[.76,1.36,-1.91]);
+   add(new THREE.BoxGeometry(2.38,.1,.24),trim,[0,1.69,-1.92]);
+  }
+  if(["sport","nsx","rx7"].includes(styleId)){
+   add(new THREE.BoxGeometry(2.42,.1,.42),dark,[0,.4,2.13]);
+   add(new THREE.BoxGeometry(.32,.16,.5),trim,[-.94,.48,2.02]);
+   add(new THREE.BoxGeometry(.32,.16,.5),trim,[.94,.48,2.02]);
+  }
+  if(styleId==="classic"||styleId==="muscle"){
+   add(new THREE.BoxGeometry(.82,.18,.62),dark,[0,1.13,1.18]);
+   add(new THREE.BoxGeometry(.92,.05,.42),trim,[0,1.23,1.18]);
   }
   const stripeMat=new THREE.MeshBasicMaterial({color:accent});
   add(new THREE.BoxGeometry(.13,.035,2.65),stripeMat,[-.46,1.115,-.05]);add(new THREE.BoxGeometry(.13,.035,2.65),stripeMat,[.46,1.115,-.05]);
