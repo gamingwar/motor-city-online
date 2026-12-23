@@ -12,7 +12,7 @@ test("vehicle artwork provides three interactive views and product illustrations
   for (const product of ["intake", "exhaust", "ecu", "cam", "tires", "brakes", "suspension", "body", "utility"]) assert.ok(art.includes(product));
   assert.ok(html.includes('MCOArt.gallery(c,true)'));
   assert.ok(html.includes('MCOArt.product(p.id,p.category,p.name)'));
-  for (const item of ["onlineDealerShowcase", "onlinePartShowcase", "onlineCarShowcase"]) assert.ok(cloud.includes(item));
+  for (const item of ["onlineDealerShowcase", "onlinePartShowcase", "onlineCarShowcase", "auctionCarShowcase", "sellCarShowcase", "sellPartShowcase", "stockPartShowcase", "serviceShopArt", "serviceVehicleArt", "onlineServiceArt"]) assert.ok(cloud.includes(item));
   assert.ok(cloud.includes('MCOArt.business'));
   assert.ok(html.indexOf('src="art.js"') < html.indexOf('src="cloud.js"'));
 });
