@@ -67,3 +67,14 @@ test("local odometers include 3D free driving and derby/circuit distance", () =>
   assert.ok(modes.includes("impacts:0"));
   assert.ok(modes.includes("hits:derby.impacts"));
 });
+
+test("SHIFT durability system adds glovebox vehicle reports, component wear and tire shop", () => {
+  const html = read("index.html"), durability = read("durability.js"), engine = read("game-engine.js");
+  assert.ok(html.includes('src="durability.js"'));
+  assert.ok(html.includes('mco:shop-purchase'));
+  for (const part of ["engine","transmission","brakes","suspension","cooling","battery","body"]) assert.ok(durability.includes('"'+part+'"'));
+  for (const tire of ["allseason","touring","summer","uhp","track","drag","slick","rally","drift"]) assert.ok(durability.includes('id:"'+tire+'"'));
+  assert.ok(durability.includes("shiftGlovebox") && durability.includes("shiftServiceAll"));
+  assert.ok(durability.includes("mco:vehicle-mileage"));
+  assert.ok(engine.includes("d.traction") && engine.includes("d.engine"));
+});
