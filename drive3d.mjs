@@ -56,8 +56,8 @@ if(mount){
    for(const m of markers){m.mesh.rotation.y+=dt*.9;if(!m.hit&&Math.hypot(x-m.x,z-m.z)<8){m.hit=true;m.mesh.visible=false;checkpoint++;score+=100;if(checkpoint===markers.length&&!finished){finished=true;status.textContent="City route complete · $1,000 and 4 reputation earned.";window.dispatchEvent(new CustomEvent("mco:race-reward",{detail:{type:"city",cash:1000,rep:4}}))}else status.textContent="Checkpoint "+checkpoint+" / "+markers.length+" · keep cruising."}}
    const behind=new THREE.Vector3(Math.sin(yaw)*-10,6,Math.cos(yaw)*-10);const desired=new THREE.Vector3(x,0,z).add(behind);camera.position.lerp(desired,.09);camera.lookAt(x,1,z);
    speedLabel.textContent=Math.round(Math.abs(speed))+" MPH";
+   renderer.render(scene,camera);
   }
-  renderer.render(scene,camera);
  }
  camera.position.set(0,8,-12);camera.lookAt(0,0,0);requestAnimationFrame(frame);
 }
