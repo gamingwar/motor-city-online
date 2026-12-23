@@ -1,15 +1,37 @@
 # Motor City Online — backend setup
 
-## Current phase
+## Cost boundary
 
-Zero-cost development only. Use local development and free-tier services. Do not enable paid plans, paid compute, custom domains, or usage-based services without explicit approval.
+This project must remain at **$0** during development and early testing. The browser is hosted as a static GitHub Pages site and the separate Supabase project is used on its free tier. Do not enable paid plans, paid compute, custom domains or usage-based services without explicit approval.
 
-## Supabase
+## Supabase connection
 
-A separate Supabase project has been created for Motor City Online. Before connecting the browser, verify the project's URL and public publishable key from the Supabase dashboard. Never put a service-role or secret key in browser code.
+The Motor City Online project is configured in cloud-config.js with its project URL and public publishable key. That key is designed for browser exposure. Never put a Supabase service-role or secret key in the repository or browser.
 
-Apply reviewed SQL migrations to the Motor City Online project only. Every table exposed through the API must have row-level security and least-privilege policies. Keep authoritative economy, inventory, and race outcomes on trusted server-side functions rather than accepting client claims.
+The account panel supports email sign-up/sign-in and initializes:
+- Driver profile and wallet.
+- Private garage and starter vehicle.
+- Vehicle catalog and performance build data.
+- Parts inventory and catalog.
+- Racing crews and memberships.
+- Player marketplace listings.
+- Player-owned tuning-shop businesses and employee records.
+- Barn-find discoveries and crew territory foundations.
 
-## Multiplayer architecture
+## Security model
 
-Supabase Auth/Postgres/Realtime can support accounts, persistence, and notifications, but Realtime alone is not an authoritative physics or racing server. Begin with local race simulation and validate the architecture before considering any hosted game server. No paid hosting is authorized.
+All public-schema tables have RLS enabled. Owner-specific rows are scoped by auth.uid(). Direct client writes to wallet, inventory, vehicles, builds, marketplace and business records are blocked; controlled RPC functions perform purchases and ownership changes after checking the authenticated player and available funds. RPC execute permissions are revoked from anon and public, and granted only to authenticated.
+
+The RPCs use narrowly scoped SECURITY DEFINER execution because client roles do not have direct write access. Each function checks auth.uid(), uses an empty search path, and validates ownership or transaction values. Review changes in supabase/migrations/003_gameplay_commands.sql.
+
+## Current limitations
+
+- The playable drag, circuit and derby modes run locally in the browser.
+- Local race payouts and the local garage save are not yet submitted as trusted server-side race results.
+- The online wallet, vehicles, parts, crews, business and marketplace operations are persistent.
+- Shared city presence, real-time multiplayer racing, authoritative race simulation, auction escrow, business employee management and barn-find discovery gameplay are not yet implemented.
+- No game server or Cloudflare Worker is deployed.
+
+## Database migrations
+
+Use the ordered SQL files in supabase/migrations/ for a fresh setup. The connected project has the core schema and world/economy foundation provisioned; the gameplay command functions are also registered in Supabase migration history. Verify RLS and permissions after schema changes.
