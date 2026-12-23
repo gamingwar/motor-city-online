@@ -1,0 +1,20 @@
+(function(root){
+  "use strict";
+  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+  function dragAcceleration(o){
+    const ratio=(o.gearRatio||0.9)/3.2, final=(o.finalDrive||3.73)/3.73;
+    const tire={street:1,sport:1.08,drag:1.18,slick:1.22}[o.tire]||1;
+    const balance=1-Math.abs((o.front??50)-(o.rear??50))/500;
+    const heat=o.temp>225?Math.max(.65,1-(o.temp-225)/180):1;
+    const power=(o.hp/350)*(clamp(o.condition,0,100)/100)*heat;
+    return (13.8*power*ratio*final*tire*balance*(.65+clamp(o.launchQuality,0,1)*.45))/(o.weight/3400);
+  }
+  function shiftQuality(rpm){return rpm>=4800&&rpm<=6400?"clean":"miss";}
+  function conditionAfterRun(condition,temp,penalty){return clamp(condition-.8-penalty*.8-Math.max(0,temp-220)*.035,55,100);}
+  function repairCost(condition){return Math.ceil((100-clamp(condition,0,100))*65);}
+  function racePayout(won){return won?900:250;}
+  function opponentET(baseHp,playerHp,random=.5){return 14.8+(random-.5)*1.8-(playerHp-baseHp)*.003;}
+  const api={dragAcceleration,shiftQuality,conditionAfterRun,repairCost,racePayout,opponentET};
+  if(typeof module!=="undefined"&&module.exports)module.exports=api;
+  root.MCOEngine=api;
+})(typeof window!=="undefined"?window:globalThis);
