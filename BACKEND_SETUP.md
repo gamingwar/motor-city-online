@@ -17,7 +17,8 @@ The account panel supports email sign-up/sign-in and initializes:
 - Player marketplace listings.
 - Player-owned tuning-shop businesses, AI employees and player employee invitations.
 - Append-only wallet transaction history.
-- Barn-find spawns, discoveries and restoration transactions.\n- Crew districts, influence standings, and shared crew bank deposits/withdrawals.
+- Barn-find spawns, discoveries and restoration transactions.
+- Crew districts, influence standings, and shared crew bank deposits/withdrawals.
 
 ## Security model
 
