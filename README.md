@@ -1,36 +1,22 @@
-# Steel Alert: Eastern Front
+# Motor City Online
 
-**Build 0007 — Personal Cloud Saves**
+A browser-based automotive multiplayer world inspired by classic online car-life games.
 
-A browser-based alternate-history WWII strategy game combining persistent-world empire building with Stronghold-inspired settlement development and autonomous military operations.
+## Design
 
-## Play
+- Manual drag racing, classic top-down circuit racing, and demolition derbies.
+- 3D racing with detailed 2D garages, tuning, dealerships, and marketplace interfaces.
+- Persistent player garages, shared city instances, auctions, and a mixed NPC/player economy.
+- Advanced component tuning, realistic mechanical wear, and visual derby damage.
+- Racing crews with territory, rankings, competitions, and shared resources.
+- Rare barn finds and player-owned automotive businesses staffed by AI and players.
 
-The playable page is hosted on GitHub Pages:
-https://gamingwar.github.io/steel-alert-eastern-front/
+## Development status
 
-## Backend foundation added
+This repository is being converted from the retired Steel Alert prototype. The previous game is not part of Motor City Online. The current phase is a zero-cost prototype using local development and free-tier services only. No paid hosting, subscriptions, or upgrades may be enabled without explicit approval.
 
-- Initial Supabase schema for player profiles, player states, and command history.
-- Row-level security prevents browsers from directly changing player state.
-- A PostgreSQL initialization function creates a new commander record using the authenticated user identity.
-- Cloudflare Worker API scaffold with health, authenticated identity, and initial state routes.
-- Server-generated timestamps are introduced as the basis for authoritative production and operation timers.
-- Setup and security instructions are in [BACKEND_SETUP.md](BACKEND_SETUP.md).
+Supabase is the planned persistence/authentication layer. It does not replace an authoritative real-time racing server; that capability will be prototyped locally before any hosting decision.
 
-## Personal cloud saves
+## Safety and secrets
 
-Build 0007 adds account sign-in, personal campaign upload and download, automatic syncing, and a choice when browser and cloud saves differ. Existing browser campaigns can be copied to the cloud after connecting. Browser saves remain available while offline.
-
-Cloud saves require the Supabase migration and Cloudflare Worker deployment described in [BACKEND_SETUP.md](BACKEND_SETUP.md). Until the public connection settings are configured, the game continues to save locally.
-
-Personal snapshots are separate from the multiplayer simulation. The game still calculates its offline progress locally. Shared-world simulation remains a future milestone.
-
-## Roadmap
-
-1. Complete backend account setup and deployment for cloud saves.
-2. Move game simulation to the server for shared multiplayer.
-3. Build the persistent shared world, faction balance, diplomacy, alliances, and trade.
-4. Continue the visual overhaul.
-
-**Security rule:** never commit Supabase service-role keys, database passwords, or Cloudflare secrets to this public repository.
+Never commit database passwords, Supabase service-role/secret keys, or other private credentials. Browser code may use only the project's public publishable/anon key with appropriate row-level security.
