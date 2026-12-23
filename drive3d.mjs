@@ -1,0 +1,63 @@
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js";
+
+const mount=document.getElementById("drive3dMount");
+const status=document.getElementById("drive3dStatus");
+const speedLabel=document.getElementById("drive3dSpeed");
+const keys=new Set();
+if(mount){
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x18242a);scene.fog=new THREE.Fog(0x18242a,90,360);
+ const camera=new THREE.PerspectiveCamera(62,1,.1,650);
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;mount.append(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xc7d9e2,0x263027,2));
+ const sun=new THREE.DirectionalLight(0xffe2b4,2.5);sun.position.set(-80,130,65);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(620,620),new THREE.MeshStandardMaterial({color:0x34473b,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+ const roadMat=new THREE.MeshStandardMaterial({color:0x30383d,roughness:.95}),lineMat=new THREE.MeshStandardMaterial({color:0xd6c89a}),buildingMats=[0x4c565b,0x62676a,0x3c4b53,0x756f65,0x515b61].map(color=>new THREE.MeshStandardMaterial({color,roughness:.92}));
+ const boxGeo=new THREE.BoxGeometry(1,1,1),laneGeo=new THREE.BoxGeometry(1,.025,1);
+ for(let i=-3;i<=3;i++){
+  const roadX=new THREE.Mesh(new THREE.PlaneGeometry(22,600),roadMat);roadX.rotation.x=-Math.PI/2;roadX.position.set(i*80,0,0);roadX.receiveShadow=true;scene.add(roadX);
+  const roadZ=new THREE.Mesh(new THREE.PlaneGeometry(600,22),roadMat);roadZ.rotation.x=-Math.PI/2;roadZ.position.set(0,0,i*80);roadZ.receiveShadow=true;scene.add(roadZ);
+  for(let side of [-1,1]){const line=new THREE.Mesh(new THREE.PlaneGeometry(.22,600),lineMat);line.rotation.x=-Math.PI/2;line.position.set(i*80+side*10,.02,0);scene.add(line);const line2=new THREE.Mesh(new THREE.PlaneGeometry(600,.22),lineMat);line2.rotation.x=-Math.PI/2;line2.position.set(0,.02,i*80+side*10);scene.add(line2)}
+ }
+ const obstacles=[];
+ for(let gx=-3;gx<3;gx++)for(let gz=-3;gz<3;gz++){
+  const bx=gx*80+40,bz=gz*80+40;
+  for(let sx of [-1,1])for(let sz of [-1,1]){
+   const width=18+(Math.abs(gx*7+gz*11+sx*5+sz*3)%9),depth=17+(Math.abs(gx*13+gz*3+sx*7+sz)%10),height=12+(Math.abs(gx*17+gz*9+sx*11+sz*5)%38);
+   const x=bx+sx*(17+width/2),z=bz+sz*(17+depth/2);
+   const mesh=new THREE.Mesh(boxGeo,buildingMats[Math.abs(gx*3+gz*5+sx+sz)%buildingMats.length]);mesh.scale.set(width,height,depth);mesh.position.set(x,height/2,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);obstacles.push({x,z,rx:width/2+2,rz:depth/2+2});
+  }
+ }
+ const car=new THREE.Group();scene.add(car);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(2.15,.68,4.2),new THREE.MeshStandardMaterial({color:0xd5a34d,metalness:.35,roughness:.35}));body.position.y=.78;body.castShadow=true;car.add(body);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.7,.72,1.9),new THREE.MeshStandardMaterial({color:0x29414c,metalness:.3,roughness:.2}));cabin.position.set(0,1.42,-.15);cabin.castShadow=true;car.add(cabin);
+ const wheelMat=new THREE.MeshStandardMaterial({color:0x101315,roughness:.8}),wheelGeo=new THREE.CylinderGeometry(.42,.42,.28,16);
+ for(const x of [-1.08,1.08])for(const z of [-1.35,1.35]){const w=new THREE.Mesh(wheelGeo,wheelMat);w.rotation.z=Math.PI/2;w.position.set(x,.43,z);w.castShadow=true;car.add(w)}
+ const lampMat=new THREE.MeshStandardMaterial({color:0xffe6a4,emissive:0x77551d,emissiveIntensity:1.2});
+ for(const x of [-.72,.72]){const l=new THREE.Mesh(new THREE.BoxGeometry(.38,.16,.06),lampMat);l.position.set(x,.88,2.12);car.add(l)}
+ const markers=[];const markerMat=new THREE.MeshStandardMaterial({color:0xe5b85c,emissive:0x6b4212,emissiveIntensity:.8});
+ const markerPositions=[[-80,0],[80,-80],[160,80],[0,160],[-160,80],[-80,-160]];
+ for(const [x,z] of markerPositions){const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.35,8,24),markerMat);ring.position.set(x,3,z);scene.add(ring);markers.push({x,z,mesh:ring,hit:false})}
+ let x=0,z=12,yaw=0,speed=0,checkpoint=0,score=0,finished=false,last=0;
+ function resize(){const w=Math.max(320,mount.clientWidth),h=Math.max(280,mount.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+ new ResizeObserver(resize).observe(mount);resize();
+ function reset(){x=0;z=12;yaw=0;speed=0;checkpoint=0;score=0;finished=false;markers.forEach(m=>{m.hit=false;m.mesh.visible=true});status.textContent="Cruise the grid and drive through the glowing checkpoints."}
+ document.getElementById("drive3dReset").addEventListener("click",reset);
+ document.addEventListener("keydown",e=>{if(!document.getElementById("drive3d")?.classList.contains("active"))return;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();keys.add(e.code)});
+ document.addEventListener("keyup",e=>keys.delete(e.code));
+ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.04,(now-last)/1000||.016);last=now;
+  if(document.getElementById("drive3d")?.classList.contains("active")){
+   const forward=keys.has("KeyW")||keys.has("ArrowUp"),reverse=keys.has("KeyS")||keys.has("ArrowDown"),left=keys.has("KeyA")||keys.has("ArrowLeft"),right=keys.has("KeyD")||keys.has("ArrowRight");
+   speed=Math.max(-18,Math.min(82,speed+(forward?31:reverse?-48:-7)*dt));yaw+=((right?1:0)-(left?1:0))*dt*(.25+Math.abs(speed)*.018)*Math.sign(speed||1);
+   const nx=x+Math.sin(yaw)*speed*dt,nz=z+Math.cos(yaw)*speed*dt;
+   let blocked=false;for(const o of obstacles)if(Math.abs(nx-o.x)<o.rx&&Math.abs(nz-o.z)<o.rz){blocked=true;break}
+   if(!blocked){x=nx;z=nz}else{speed*=-.28;status.textContent="Building contact · ease off and steer clear."}
+   x=Math.max(-285,Math.min(285,x));z=Math.max(-285,Math.min(285,z));
+   car.position.set(x,0,z);car.rotation.y=yaw;
+   for(const m of markers){m.mesh.rotation.y+=dt*.9;if(!m.hit&&Math.hypot(x-m.x,z-m.z)<8){m.hit=true;m.mesh.visible=false;checkpoint++;score+=100;if(checkpoint===markers.length&&!finished){finished=true;status.textContent="City route complete · $1,000 and 4 reputation earned.";window.dispatchEvent(new CustomEvent("mco:race-reward",{detail:{type:"city",cash:1000,rep:4}}))}else status.textContent="Checkpoint "+checkpoint+" / "+markers.length+" · keep cruising."}}
+   const behind=new THREE.Vector3(Math.sin(yaw)*-10,6,Math.cos(yaw)*-10);const desired=new THREE.Vector3(x,0,z).add(behind);camera.position.lerp(desired,.09);camera.lookAt(x,1,z);
+   speedLabel.textContent=Math.round(Math.abs(speed))+" MPH";
+  }
+  renderer.render(scene,camera);
+ }
+ camera.position.set(0,8,-12);camera.lookAt(0,0,0);requestAnimationFrame(frame);
+}
