@@ -53,7 +53,10 @@ if(mount){
   }
  }
  function buildStreetCar(color,accent,styleId="coupe"){
-  const g=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color,metalness:.12,roughness:.52}),glass=new THREE.MeshStandardMaterial({color:0x24718a,metalness:.08,roughness:.32}),dark=new THREE.MeshStandardMaterial({color:0x101820,roughness:.88}),trim=new THREE.MeshStandardMaterial({color:accent,metalness:.18,roughness:.48,emissive:accent,emissiveIntensity:.28});
+  const g=new THREE.Group();
+  // Compact arcade-game proportions vary by vehicle family; static showroom art is authored separately at higher detail.
+  const profile={chevelle:[1.1,1.12,.98],muscle:[1.07,1.08,1],classic:[1.04,1.06,1.04],skyline:[1.02,1.04,1.02],wrx:[1.02,1.02,1.04],rx7:[.96,.98,.94],nsx:[.94,.96,.9],sport:[.95,.97,.92],s2000:[.97,.98,.94]}[styleId]||[1,1,1];
+  const paint=new THREE.MeshStandardMaterial({color,metalness:.12,roughness:.52}),glass=new THREE.MeshStandardMaterial({color:0x24718a,metalness:.08,roughness:.32}),dark=new THREE.MeshStandardMaterial({color:0x101820,roughness:.88}),trim=new THREE.MeshStandardMaterial({color:accent,metalness:.18,roughness:.48,emissive:accent,emissiveIntensity:.28});
   const add=(geo,mat,pos)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);m.castShadow=true;g.add(m);return m};
   // SHIFT arcade body kit: rounded low-poly shell with a tapered greenhouse.
   const footprint=new THREE.Shape();
@@ -153,7 +156,8 @@ if(mount){
   const stripeMat=new THREE.MeshBasicMaterial({color:accent});
   add(new THREE.BoxGeometry(.13,.035,2.65),stripeMat,[-.46,1.115,-.05]);add(new THREE.BoxGeometry(.13,.035,2.65),stripeMat,[.46,1.115,-.05]);
   const glow=new THREE.Mesh(new THREE.PlaneGeometry(2.5,4.7),new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.22,side:THREE.DoubleSide}));glow.rotation.x=-Math.PI/2;glow.position.y=.18;g.add(glow);
-  g.userData.paintMaterial=paint;g.userData.trimMaterial=trim;return g;
+  g.scale.set(profile[0],profile[2],profile[1]);
+  g.userData.paintMaterial=paint;g.userData.trimMaterial=trim;g.userData.arcadeProfile=profile;return g;
  }
  const initialLocal=window.MCOLocalCar||{},paintPalette={coupe:0x31b6c7,muscle:0xb85b3c,sport:0xd94d46,classic:0xc1a35f,rx7:0x6d91c7,skyline:0x4b79a9,wrx:0x5a84ba,s2000:0xd9d9d2,nsx:0xb64b43,chevelle:0x111316},trimPalette={coupe:0x45d9e5,muscle:0xf2c16e,chevelle:0xd6d6d0,sport:0xf45d58,classic:0xf0d18b,rx7:0x80a9f0,skyline:0x77aee8,wrx:0xe5bd64,s2000:0xe7e8d9,nsx:0xf27b6d};
  const initialPaint=paintPalette[initialLocal.id]||0x31b6c7,initialTrim=trimPalette[initialLocal.id]||0x45d9e5;
