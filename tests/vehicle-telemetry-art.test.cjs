@@ -78,3 +78,13 @@ test("SHIFT durability system adds glovebox vehicle reports, component wear and 
   assert.ok(durability.includes("mco:vehicle-mileage"));
   assert.ok(engine.includes("d.traction") && engine.includes("d.engine"));
 });
+
+test("SHIFT maintenance supports individual repairs and improved arcade road dressing", () => {
+  const durability = read("durability.js"), drive = read("drive3d.mjs"), modes = read("modes.js"), art = read("art.js");
+  assert.ok(durability.includes("data-service-part"));
+  assert.ok(durability.includes("RECORDED OWNERSHIP HISTORY"));
+  assert.ok(durability.includes("tireSpend"));
+  assert.ok(drive.includes("Painted lane dashes") && drive.includes("lampGlow") && drive.includes("curbMat"));
+  assert.ok(modes.includes("Arcade track dressing") && modes.includes("wear.brakes"));
+  assert.ok(art.includes("const stripe=id==="));
+});
