@@ -37,15 +37,25 @@ if(mount){
   add(new THREE.BoxGeometry(2.28,.1,.22),trim,[0,.56,1.95]);
   add(new THREE.BoxGeometry(2.28,.12,.2),dark,[0,.62,-2.05]);
   add(new THREE.BoxGeometry(1.92,.12,.13),trim,[0,1.34,.05]);
+  add(new THREE.BoxGeometry(.82,.13,.58),trim,[0,1.12,1.04]);
+  add(new THREE.BoxGeometry(2.2,.12,.32),dark,[0,.43,2.12]);
+  for(const x of [-1.07,1.07]){add(new THREE.BoxGeometry(.16,.18,2.85),trim,[x,.48,-.05]);add(new THREE.BoxGeometry(.22,.28,.58),paint,[x,.7,1.28]);add(new THREE.BoxGeometry(.22,.28,.58),paint,[x,.7,-1.28]);add(new THREE.BoxGeometry(.2,.16,.35),paint,[x*1.02,1.18,.42])}
+  add(new THREE.BoxGeometry(2.12,.11,.36),trim,[0,1.56,-1.88]);
+  add(new THREE.BoxGeometry(.12,.3,.12),dark,[-.72,1.4,-1.82]);add(new THREE.BoxGeometry(.12,.3,.12),dark,[.72,1.4,-1.82]);
+  add(new THREE.BoxGeometry(.22,.08,.32),dark,[-.62,.47,-2.08]);add(new THREE.BoxGeometry(.22,.08,.32),dark,[.62,.47,-2.08]);
+  add(new THREE.BoxGeometry(.14,.07,.3),trim,[-.62,.48,-2.1]);add(new THREE.BoxGeometry(.14,.07,.3),trim,[.62,.48,-2.1]);
   const wheelMat=new THREE.MeshStandardMaterial({color:0x090d10,roughness:.82}),rimMat=new THREE.MeshStandardMaterial({color:0xb8c3c7,metalness:.9,roughness:.22});
   const wheelGeo=new THREE.CylinderGeometry(.43,.43,.3,20),rimGeo=new THREE.CylinderGeometry(.23,.23,.315,12);
   for(const x of [-1.08,1.08])for(const z of [-1.38,1.38]){const w=add(wheelGeo,wheelMat,[x,.43,z]);w.rotation.z=Math.PI/2;const rim=add(rimGeo,rimMat,[x*1.006,.43,z]);rim.rotation.z=Math.PI/2}
   const lampMat=new THREE.MeshStandardMaterial({color:0xfff0c5,emissive:0x9a7135,emissiveIntensity:1.7});
   for(const x of [-.72,.72]){add(new THREE.BoxGeometry(.38,.14,.07),lampMat,[x,.86,2.14]);add(new THREE.BoxGeometry(.3,.12,.06),trim,[x,.78,-2.14])}
   const glow=new THREE.Mesh(new THREE.PlaneGeometry(2.3,4.4),new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.16,side:THREE.DoubleSide}));glow.rotation.x=-Math.PI/2;glow.position.y=.18;g.add(glow);
-  return g;
+  g.userData.paintMaterial=paint;g.userData.trimMaterial=trim;return g;
  }
- const car=buildStreetCar(0x31b6c7,0x45d9e5);scene.add(car);
+ const initialLocal=window.MCOLocalCar||{},paintPalette={coupe:0x31b6c7,muscle:0xb85b3c,sport:0xd94d46,classic:0xc1a35f,rx7:0x6d91c7,skyline:0x4b79a9,wrx:0x5a84ba,s2000:0xd9d9d2,nsx:0xb64b43},trimPalette={coupe:0x45d9e5,muscle:0xf2c16e,sport:0xf45d58,classic:0xf0d18b,rx7:0x80a9f0,skyline:0x77aee8,wrx:0xe5bd64,s2000:0xe7e8d9,nsx:0xf27b6d};
+ const initialPaint=paintPalette[initialLocal.id]||0x31b6c7,initialTrim=trimPalette[initialLocal.id]||0x45d9e5;
+ const car=buildStreetCar(initialPaint,initialTrim);scene.add(car);
+ window.addEventListener("mco:car-changed",e=>{const id=e.detail?.id;if(!id)return;const paint=paintPalette[id],trim=trimPalette[id];if(paint!==undefined)car.userData.paintMaterial.color.setHex(paint);if(trim!==undefined){car.userData.trimMaterial.color.setHex(trim);car.userData.trimMaterial.emissive.setHex(trim)}});
  const opponentCar=buildStreetCar(0xa84740,0xf2b35c);opponentCar.visible=false;scene.add(opponentCar);
  const markers=[];const markerMat=new THREE.MeshStandardMaterial({color:0xe5b85c,emissive:0x6b4212,emissiveIntensity:.8});
  const markerPositions=[[0,160],[160,160],[160,-160],[-160,-160],[-160,160]];
