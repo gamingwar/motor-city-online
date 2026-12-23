@@ -8,15 +8,16 @@ A browser-based automotive life and racing game inspired by the social car cultu
 - Five independent gear ratios, final drive, suspension balance and tire-compound tuning.
 - Engine heat, mechanical wear, repair costs and performance loss.
 - Classic top-down three-lap circuit racing.
+- Procedural 3D city driving with checkpoints, collisions and a chase camera.
 - Demolition derby against AI opponents with visual damage, impact scoring and survival.
 - Garage, vehicle upgrades, dealership, NPC parts counter, crew creation and local campaign saves.
 - Responsive dark automotive UI; no external image assets.
 
 ## Online foundation
 
-The separate Motor City Online Supabase project is connected to the browser account UI. Players can create an account, initialize a persistent online profile, purchase catalog vehicles and parts, form or join crews, purchase active marketplace listings, and open a tuning-shop business. Database-side functions validate account ownership and wallet balances. The browser only contains the public publishable key.
+The separate Motor City Online Supabase project is connected to the browser account UI. Players can create an account, initialize a persistent online profile, purchase catalog vehicles and parts, form or join crews, purchase active marketplace listings, persist five-speed gear/chassis setups, open tuning-shop businesses, hire AI staff, and invite real players to work in a shop. Database-side functions validate account ownership and wallet balances. The browser only contains the public publishable key.
 
-**Important current boundary:** the local playable racing campaign still stores its cash, race rewards and tuning locally. Online wallet and inventory transactions are persistent, but race rewards are not yet server-validated or synced. Public shared city instances, real-time player presence, player-to-player live racing, auctions/escrow polish, AI employees, barn-find exploration and business operations remain in development.
+**Important current boundary:** the local playable racing campaign still stores its cash, race rewards and tuning locally. Online wallet and inventory transactions are persistent, but race rewards are not yet server-validated or synced. Public shared city instances, real-time player presence, player-to-player live racing, auction/escrow polish, employee wage cycles and job systems, barn-find exploration and full business operations remain in development.
 
 ## Zero-cost rule
 
