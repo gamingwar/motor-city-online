@@ -12,13 +12,13 @@ A browser-based automotive life and racing game inspired by the social car cultu
 - Engine heat, mechanical wear, repair costs and performance loss.
 - Classic top-down three-lap circuit racing with selectable downtown, forest and quarry environments, moving deer/wildlife, pedestrians, taxis, ambulances, roadworks, barrels, forklifts, ramps and rocks.
 - Lifetime odometer, per-car repair spending, race starts/wins/losses, best quarter-mile ET, hazard impacts and ownership-lineage records. Local stats persist in the browser; authenticated online stats sync to the matching owned car. Marketplace and auction transfers preserve the same vehicle identity and its history. Community leaderboards show mileage, race wins and best drag ET.
-- Real-world catalog platforms with original game trims: 1998 Toyota Supra Turbo Mk IV, 1970 Dodge Challenger R/T, 2018 Honda Civic Type R, 1967 Ford Mustang Fastback, 1993 Mazda RX-7 FD, 1999 Nissan Skyline GT-R R34, 2004 Honda S2000, 2004 Subaru WRX STI and 1991 Acura NSX. Vehicle performance starts from period-inspired baseline specs and can be tuned.
+- Real-world catalog platforms with original game trims: 1998 Toyota Supra Turbo Mk IV, 1970 Dodge Challenger R/T, 2018 Honda Civic Type R, 1967 Ford Mustang Fastback, 1993 Mazda RX-7 FD, 1999 Nissan Skyline GT-R R34, 2004 Honda S2000, 2004 Subaru WRX STI and 1991 Acura NSX and 1970 Chevrolet Chevelle SS 454 in gloss black. Vehicle performance starts from period-inspired baseline specs and can be tuned.
 - Procedural 3D city driving and an AI-rival checkpoint sprint, with collisions and a chase camera.
 - Private two-driver online drag rooms with ready checks, synchronized countdowns, live opponent telemetry and saved friendly results (unranked; no cash stakes).
 - Demolition derby against AI opponents with visual damage, impact scoring and survival.
 - Garage, vehicle upgrades, dealership, NPC parts counter, crew creation and local campaign saves.
 - Rare barn-find vehicles hidden at discoverable locations in the 3D city; restore them to full condition.
-- Refined neon-lit automotive interface, custom lightweight vector artwork for vehicles and parts, and three flip-through views per car (side, front and rear). Purchasable parts, vehicles, businesses, barn finds, auctions and player listings have item artwork. No external image downloads are required for the showroom art.
+- Refined neon-lit automotive interface, custom lightweight vector artwork for vehicles and parts, and three flip-through views per car (side, front and rear), with a distinct long-hood black Chevelle SS profile and custom 3D grille, round headlights, chrome bumpers and SS trim. Purchasable parts, vehicles, businesses, barn finds, auctions and player listings have item artwork. No external image downloads are required for the showroom art.
 
 ## Online foundation
 
