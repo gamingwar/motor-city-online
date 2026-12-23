@@ -1,6 +1,6 @@
-// Public Motor City Online deployment settings. Keep blank until verified.
-// Only the public publishable/anon key belongs in browser code.
+// Public Supabase browser configuration. Publishable keys are designed for browser use.
+// Never put a service-role or secret key in this file.
 window.MOTOR_CITY_CONFIG = {
-  supabaseUrl: "",
-  publicKey: ""
+  supabaseUrl: "https://biumkoedrnlgwddwcddo.supabase.co",
+  publicKey: "sb_publishable_Q2yZOVXy2uNwQjV33x3DbQ_Z7ue-DZC"
 };
